@@ -61,9 +61,11 @@ Two channels NHAT sent as models (studied 2026-11-28, read-only):
 Page "Mindset Reading", 183K followers). What we copied:
 
 - **Visuals:** off-white/cream paper-texture posters, centered black serif
-  text, key phrases highlighted yellow, key words underlined red, small
+  text, key words underlined red, small
   handle watermark. Implemented as `poster.py --style mindset`
   (samples 6–7); the Kalanne gold/cream style stays the default.
+  (The yellow highlight Mindset Reading uses was removed in v2.3,
+  2026-11-29, per NHAT — bold text on cream is enough.)
 - **Captions:** one very short sentence (3–7 words) OR a long
   story/biography caption (150–400 words) ending in a lesson + "Share
   this with a friend." Implemented as two caption shapes per item:
@@ -386,10 +388,11 @@ Two styles:
 - **kalanne** (default) — cream background `#f7f1e6`, gold borders,
   brown serif quote.
 - **mindset** — Mindset Reading look: cream paper background with a
-  faint fibre texture, black bold serif quote, yellow highlight behind
-  the key phrase (`--highlight "phrase"`), red underline under key
+  faint fibre texture, black bold serif quote, red underline under key
   words (`--underline "word1,word2"`), small `kalannestudio.com`
-  watermark at the very bottom centre. Pick it with
+  watermark at the very bottom centre. (The yellow highlight behind
+  the key phrase was removed in v2.3, 2026-11-29, per NHAT; the
+  `--highlight` option is accepted but ignored.) Pick it with
   `poster.py --style mindset ...` or `post.py --style mindset`
   (or the `POSTER_STYLE` env var); an item can also set
   `poster_style` in the bank to override per item.
@@ -399,6 +402,7 @@ python3 poster.py --samples                       # 7 sample posters (v1)
 python3 poster.py --v2-samples                    # 4 v2 samples (8–11)
 python3 poster.py --v21-samples                   # 4 v2.1 samples (12–15)
 python3 poster.py --v22-samples                   # 4 v2.2 samples (16–19)
+python3 poster.py --v23-samples                   # 4 v2.3 samples (20–23)
 python3 poster.py --text "Some books find you." --out posters/x.jpg
 python3 poster.py --text "Fire tests gold. Hardship tests strength." \
     --attribution "Vietnamese proverb" \
@@ -406,7 +410,7 @@ python3 poster.py --text "Fire tests gold. Hardship tests strength." \
 python3 poster.py --style mindset --text "Fire tests gold. Hardship tests strength." \
     --attribution "Vietnamese proverb" \
     --book-title "The Resilience Equation" \
-    --highlight "Hardship tests strength" --underline "gold" \
+    --underline "gold" \
     --out posters/x.jpg
 ```
 
@@ -417,13 +421,13 @@ Vietnamese proverb "Fire tests gold. Hardship tests strength."
 hundred resentful yeses tomorrow." (The No You Keep); 5 Vietnamese
 proverb "When the mind is at peace, all things are at peace."
 (The Four Elements — Air); 6 mindset style, sample 2's quote with
-yellow highlight + red underline; 7 mindset style, sample 5's quote
-with yellow highlight + red underline.
+red underline (yellow highlight removed in v2.3); 7 mindset style, sample 5's quote
+with red underline (yellow highlight removed in v2.3).
 
 The 4 v2 samples (`--v2-samples`): 8 kalanne v2, short quote, Fire
 spine (The No You Keep); 9 kalanne v2, long verified Epictetus quote
 (k158, 102 chars), Air spine, spine-only; 10 mindset v2, Vietnamese
-proverb, Fire spine, tighter highlight + crisper underline; 11 same
+proverb, Fire spine, red underline (yellow highlight removed in v2.3); 11 same
 quote as 8 with the real The No You Keep cover on top (Fire spine).
 
 The 4 v2.1 samples (`--v21-samples`): 12 kalanne v2.1, NHAT's
@@ -436,6 +440,11 @@ proverb, Earth spine, cover + logo strip.
 The 4 v2.2 samples (`--v22-samples`): same 4 quotes as v2.1, no white
 card — 16 No You Keep, Fire spine; 17 Epictetus k158, Air spine; 18
 mindset proverb, Fire spine; 19 Quietly Rich, Earth spine.
+
+The 4 v2.3 samples (`--v23-samples`): same 4 quotes, yellow highlight
+removed — 20 No You Keep, Fire spine; 21 Epictetus k158, Air spine; 22
+mindset proverb, Fire spine, bold text on cream, red underline only; 23
+Quietly Rich, Earth spine.
 
 ## Troubleshooting
 

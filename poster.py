@@ -28,9 +28,8 @@ does not stop the scroll"):
     (Earth warm brown / Water deep teal / Fire terracotta / Air slate
     grey; gold for library/community items with no book element). One
     system, both styles.
-  * Mindset style keeps cream paper + yellow highlight + red underline +
-    watermark, with the highlight tightened to the glyphs and a crisper
-    underline; it shares the same spine and centred-group layout.
+  * Mindset style keeps cream paper + red underline + watermark, with a
+    crisper underline; it shares the same spine and centred-group layout.
   * Optional real book-cover thumbnail above the quote (--cover), using
     the verified covers from kalannestudio.com/covers/<slug>.webp.
 
@@ -59,12 +58,19 @@ v2.2 design (2026-11-29, NHAT: no white card — one background only):
     byte-identical), composited with its alpha mask on both styles.
     logo.jpg stays untouched as the fallback.
 
+v2.3 design (2026-11-29, NHAT: no yellow highlight):
+  * The yellow highlight is REMOVED entirely — no yellow behind any
+    words, on either style. All text is bold on the cream background;
+    that is the whole look. The red underline stays (NHAT did not ask
+    to remove it). The `highlight` parameter is accepted but ignored.
+
 Usage:
     python poster.py --text "Some books find you." --out posters/sample-1.jpg
     python poster.py --samples            # generate the 7 built-in samples
     python poster.py --v2-samples         # generate the v2 samples 8-11
     python poster.py --v21-samples        # generate the v2.1 samples 12-15
     python poster.py --v22-samples        # generate the v2.2 samples 16-19
+    python poster.py --v23-samples        # generate the v2.3 samples 20-23
     python poster.py --text "..." --attribution "Vietnamese proverb" \
         --book-title "The Resilience Equation" --out out.jpg
 
@@ -91,11 +97,11 @@ GOLD_DARK = (196, 141, 58)
 MUTED = (120, 102, 84)
 
 # Mindset Reading style (copied from the model channel, 2026-11-28):
-# cream paper background, black serif quote, yellow highlight on the key
-# phrase, red underline on key words, small kalannestudio.com watermark.
+# cream paper background, black serif quote, red underline on key words,
+# small kalannestudio.com watermark. (The yellow highlight was removed
+# 2026-11-29, v2.3, per NHAT — bold text on cream is enough.)
 PAPER = (246, 241, 227)
 INK = (26, 26, 26)
-HIGHLIGHT = (255, 224, 138)
 RED = (192, 57, 43)
 WATERMARK_GREY = (140, 130, 115)
 
@@ -237,40 +243,6 @@ def _phrase_spans(line_words: list[str], phrase: str) -> list[tuple[int, int]]:
         if lw[i:i + len(pw)] == pw:
             spans.append((i, i + len(pw)))
     return spans
-
-
-def _flat_phrase_spans(lines: list[list[str]], phrase: str) -> dict[int, list[tuple[int, int]]]:
-    """Find `phrase` in the flat word stream across wrapped lines.
-
-    Returns {line_index: [(start_word, end_word), ...]} so a phrase that
-    wraps across two lines is highlighted on both.
-    """
-    pw = [_norm_word(w) for w in phrase.split() if _norm_word(w)]
-    if not pw:
-        return {}
-    flat = [(li, wi, _norm_word(w)) for li, words in enumerate(lines)
-            for wi, w in enumerate(words)]
-    out: dict[int, list[tuple[int, int]]] = {}
-    for i in range(len(flat) - len(pw) + 1):
-        if [f[2] for f in flat[i:i + len(pw)]] == pw:
-            for j in range(len(pw)):
-                li, wi, _ = flat[i + j]
-                out.setdefault(li, []).append((wi, wi + 1))
-    # Merge adjacent single-word spans on the same line into one span.
-    merged: dict[int, list[tuple[int, int]]] = {}
-    for li, spans in out.items():
-        spans = sorted(set(spans))
-        cur = list(spans[0])
-        res = []
-        for s, e in spans[1:]:
-            if s == cur[1]:
-                cur[1] = e
-            else:
-                res.append(tuple(cur))
-                cur = [s, e]
-        res.append(tuple(cur))
-        merged[li] = res
-    return merged
 
 
 def tracked_width(draw: ImageDraw.ImageDraw, text: str,
@@ -490,9 +462,10 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
     Styles:
       kalanne (default) — cream/gold Kalanne look, single gold border.
       mindset — Mindset Reading look: cream paper background, black bold
-        serif quote, yellow highlight behind `highlight` phrase (tight to
-        the glyphs), red underline under each word in `underline`
-        (comma-separated), kalannestudio.com in the strip.
+        serif quote, red underline under each word in `underline`
+        (comma-separated), kalannestudio.com in the strip. The
+        `highlight` parameter is accepted but ignored (yellow highlight
+        removed 2026-11-29, v2.3, per NHAT — bold text on cream only).
     """
     if book_title is None and subline is not None:
         book_title = subline
@@ -615,14 +588,11 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
     quote_y = y
     underline_words = {_norm_word(w) for w in (underline or "").split(",")
                        if _norm_word(w)}
-    # Cross-line highlight spans: {line_index: [(start_word, end_word)]}.
-    hl_spans = _flat_phrase_spans([ln.split() for ln in lines], highlight) \
-        if highlight else {}
     text_y = quote_y
     for li, line in enumerate(lines):
         words = line.split()
         # True bounding box of the rendered line (anchor "ma" = ascender
-        # middle), so highlight/underline sit on the real glyphs.
+        # middle), so the underline sits on the real glyphs.
         bbox = draw.textbbox((cx, text_y), line, font=font, anchor="ma")
         line_x0, line_y0, line_x1, line_y1 = bbox
         # Word x-offsets within the line (from the true left edge).
@@ -631,13 +601,6 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
         for w in words:
             offsets.append(x)
             x += draw.textlength(w + " ", font=font)
-        # Yellow highlight, tight to the glyphs (v2: less padding).
-        for (s, e) in hl_spans.get(li, []):
-            hx0 = offsets[s] - 4
-            hx1 = (offsets[e - 1]
-                   + draw.textlength(words[e - 1], font=font) + 4)
-            draw.rectangle([hx0, line_y0 - 2, hx1, line_y1 + 3],
-                           fill=HIGHLIGHT)
         draw.text((cx, text_y), line, font=font, fill=quote_fill,
                   anchor="ma")
         # Red underline, crisper (v2: thicker, closer to the baseline).
@@ -736,7 +699,8 @@ SAMPLES = [
 # v2 samples (2026-11-29, truth-mode redesign — the final design):
 # 8  kalanne v2, short quote, Fire book, left spine.
 # 9  kalanne v2, long verified quote (Epictetus k158, 102 chars), Air.
-# 10 mindset v2, Vietnamese proverb, Fire spine, tighter highlight.
+# 10 mindset v2, Vietnamese proverb, Fire spine, red underline
+#    (the yellow highlight it had in v2 was removed in v2.3).
 # 11 same quote as 8, with the real book-cover thumbnail on top.
 SAMPLES_V2 = [
     ("A clear no today saves a hundred resentful yeses tomorrow.",
@@ -800,6 +764,28 @@ SAMPLES_V22 = [
      "kalanne", None, None, "quietly-rich.webp"),
 ]
 
+# v2.3 samples (2026-11-29, NHAT: yellow highlight removed):
+# same 4 quotes as samples 12-15 / 16-19, for direct comparison.
+# 20 kalanne v2.3, No You Keep quote, Fire spine.
+# 21 kalanne v2.3, long Epictetus k158, Air spine.
+# 22 mindset v2.3, Vietnamese proverb, Fire spine, NO yellow highlight.
+# 23 kalanne v2.3, short proverb, Quietly Rich, Earth spine.
+SAMPLES_V23 = [
+    ("A clear no today saves a hundred resentful yeses tomorrow.",
+     None, "The No You Keep", "sample-20.jpg",
+     "kalanne", None, None, "the-no-you-keep.webp"),
+    ("Men are disturbed, not by things, but by the principles and notions "
+     "which they form concerning things.",
+     "Epictetus, Enchiridion 5", "Think Like a Stoic, Live Like One",
+     "sample-21.jpg", "kalanne", None, None, "think-like-a-stoic.webp"),
+    ("Fire tests gold. Hardship tests strength.",
+     "Vietnamese proverb", "The Resilience Equation", "sample-22.jpg",
+     "mindset", "Hardship tests strength", "gold",
+     "the-resilience-equation.webp"),
+    ("Knowing enough is being rich.",
+     "Vietnamese proverb", "Quietly Rich", "sample-23.jpg",
+     "kalanne", None, None, "quietly-rich.webp"),
+]
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Kalanne branded poster generator")
@@ -814,10 +800,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--style", default="kalanne",
                         choices=["kalanne", "mindset"],
                         help="Poster style: kalanne (gold/cream) or mindset "
-                             "(paper, black serif, yellow highlight, red "
-                             "underline, watermark)")
+                             "(paper, black serif, red underline, watermark)")
     parser.add_argument("--highlight", default=None,
-                        help="Phrase to highlight yellow (mindset style)")
+                        help="Accepted but ignored (yellow highlight removed in v2.3)")
     parser.add_argument("--underline", default=None,
                         help="Comma-separated words to underline red "
                              "(mindset style)")
@@ -847,10 +832,29 @@ def main(argv: list[str] | None = None) -> int:
                         help="Generate the v2.1 sample posters 12-15 into posters/")
     parser.add_argument("--v22-samples", action="store_true",
                         help="Generate the v2.2 sample posters 16-19 into posters/")
+    parser.add_argument("--v23-samples", action="store_true",
+                        help="Generate the v2.3 sample posters 20-23 into posters/")
     args = parser.parse_args(argv)
 
     base = os.path.dirname(os.path.abspath(__file__))
     logo = args.logo or default_logo_path()
+
+    if args.v23_samples:
+        out_dir = os.path.join(base, "posters")
+        covers_dir = os.path.join(base, "assets", "covers")
+        for quote, attribution, book_title, name, style, hl, ul, cover in SAMPLES_V23:
+            cover_path = None
+            if cover:
+                cand = (cover if os.path.sep in cover else
+                        os.path.join(covers_dir, cover))
+                cover_path = cand if os.path.exists(cand) else None
+            path = make_poster(quote, os.path.join(out_dir, name),
+                               attribution=attribution, book_title=book_title,
+                               logo_path=logo, style=style,
+                               highlight=hl, underline=ul,
+                               cover_path=cover_path)
+            print(f"wrote {path}")
+        return 0
 
     if args.v22_samples:
         out_dir = os.path.join(base, "posters")
