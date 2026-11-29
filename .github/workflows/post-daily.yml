@@ -1,0 +1,79 @@
+# Kalanne by Le — daily auto-poster
+#
+# Posts 5 fresh items a day to the Telegram channel + Facebook Page
+# (+ the Page-run Messenger group when configured), spread across the
+# Chicago daytime. Each run posts ONE item; five runs a day = five posts.
+#
+# Cron times are UTC. Chicago is UTC-6 in winter (CST) and UTC-5 in
+# summer (CDT), so local times shift by one hour with daylight saving
+# — still inside daytime either way:
+#   14:00 UTC = 08:00 CST / 09:00 CDT
+#   16:30 UTC = 10:30 CST / 11:30 CDT
+#   19:00 UTC = 13:00 CST / 14:00 CDT
+#   21:30 UTC = 15:30 CST / 16:30 CDT
+#   23:30 UTC = 17:30 CST / 18:30 CDT
+#
+# Secrets needed (Settings > Secrets and variables > Actions):
+#   TELEGRAM_BOT_TOKEN         - from @BotFather (see README)
+#   TELEGRAM_CHANNEL           - @kalannestudio
+#   FACEBOOK_PAGE_ID           - 123903207797093
+#   FACEBOOK_PAGE_ACCESS_TOKEN - long-lived Page token
+#   MESSENGER_GROUP_THREAD_ID  - thread id of the Page-run Messenger group
+#                                (optional; see README "Messenger group")
+#
+# state.json is committed back after every run so the 30-day no-repeat
+# rule survives across runs. Nothing else is written to the repo.
+
+name: Kalanne daily posts
+
+on:
+  schedule:
+    - cron: "0 14 * * *"
+    - cron: "30 16 * * *"
+    - cron: "0 19 * * *"
+    - cron: "30 21 * * *"
+    - cron: "30 23 * * *"
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "How many items to post (default 1)"
+        required: false
+        default: "1"
+
+permissions:
+  contents: write
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Post one item
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
+          FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+          FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
+          MESSENGER_GROUP_THREAD_ID: ${{ secrets.MESSENGER_GROUP_THREAD_ID }}
+        run: python post.py --count ${{ inputs.count || 1 }}
+
+      - name: Save state (30-day no-repeat memory)
+        run: |
+          git config user.name "kalanne-auto-poster"
+          git config user.email "auto-poster@kalannestudio.com"
+          git add state.json
+          git diff --cached --quiet || git commit -m "auto-poster: record posted items [skip ci]"
+          git push
