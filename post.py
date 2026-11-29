@@ -38,10 +38,10 @@ from datetime import date, datetime, timedelta
 import requests
 
 try:
-    from poster import make_poster
+    from poster import make_poster, element_for
 except ImportError:  # running from another directory
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    from poster import make_poster
+    from poster import make_poster, element_for
 
 BANK_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                          "content_bank.json")
@@ -49,6 +49,70 @@ STATE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                           "state.json")
 POSTERS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                            "posters", "generated")
+COVERS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                          "assets", "covers")
+
+# Book title -> cover slug (covers are the real files from
+# kalannestudio.com/covers/<slug>.webp, downloaded 2026-11-29).
+SLUG_BY_TITLE = {
+    "Metabolic Sabotage": "metabolic-sabotage",
+    "In Sync With Yourself": "in-sync-with-yourself",
+    "Quietly Rich": "quietly-rich",
+    "When Love Becomes Chains": "when-love-becomes-chains",
+    "The Geyser Effect": "the-geyser-effect",
+    "The Woman He Cannot Possess": "the-woman-he-cannot-possess",
+    "Borrowed Death": "borrowed-death",
+    "Burned Out and Still Standing": "burned-out-and-still-standing",
+    "The Resilience Equation": "the-resilience-equation",
+    "The Three Non-Negotiables": "the-three-non-negotiables",
+    "Hired by Friday": "hired-by-friday",
+    "The Time You Actually Control": "the-time-you-actually-control",
+    "The Mindset You Inherited": "the-mindset-you-inherited",
+    "The No You Keep": "the-no-you-keep",
+    "The Winning Illusion": "the-winning-illusion",
+    "Think Like a Stoic, Live Like One": "think-like-a-stoic",
+    "The Last Thirty-Four Seconds": "the-last-thirty-four-seconds",
+    "Cracking the Baccarat Code": "cracking-the-baccarat-code",
+}
+
+
+def cover_for(item: dict) -> str | None:
+    """Local cover file for an item's book, or None.
+
+    Book items get their real cover thumbnail on the poster (v2 design);
+    tools / newsletter / community / digest / poll / element items have
+    no single book cover and render spine-only. Missing files fall back
+    to no cover, never to a fake image.
+
+    The repo cannot carry the binary cover files through the snapshot
+    push, so when the local file is absent this downloads the real cover
+    from the public site (kalannestudio.com/covers/<slug>.webp), caches
+    it next to the other covers, and uses it. Any download failure falls
+    back to spine-only — the run never fails over a cover.
+    """
+    slug = None
+    link = item.get("link", "")
+    if "/books/" in link:
+        slug = link.rstrip("/").rsplit("/books/", 1)[-1]
+    if not slug:
+        slug = SLUG_BY_TITLE.get(item.get("book_title", ""))
+    if not slug:
+        return None
+    path = os.path.join(COVERS_DIR, f"{slug}.webp")
+    if os.path.exists(path):
+        return path
+    try:
+        import requests
+        url = f"https://www.kalannestudio.com/covers/{slug}.webp"
+        resp = requests.get(url, timeout=15)
+        if resp.status_code == 200 and resp.content:
+            os.makedirs(COVERS_DIR, exist_ok=True)
+            with open(path, "wb") as f:
+                f.write(resp.content)
+            return path
+    except Exception:
+        pass
+    return None
 
 TELEGRAM_API = "https://api.telegram.org/bot{token}/{method}"
 GRAPH_API = "https://graph.facebook.com/v21.0"
@@ -356,7 +420,9 @@ def main(argv: list[str] | None = None) -> int:
                     attribution=attribution, book_title=book_title,
                     style=item.get("poster_style", poster_style),
                     highlight=item.get("highlight"),
-                    underline=item.get("underline"))
+                    underline=item.get("underline"),
+                    element=element_for(book_title),
+                    cover_path=cover_for(item))
 
         sent: list[str] = []
         if "telegram" in dests:

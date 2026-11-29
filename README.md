@@ -164,6 +164,13 @@ Style: every item leads with a short quote — one or two sentences,
 punchy and memorable, in Alexia Le's calm, honest, literary voice —
 like a saying worth remembering. `poster_text` is the quote alone.
 
+Word sharpening (2026-11-29): 16 weak lines were tightened into
+memorable lines without changing any fact, claim, or attribution
+(k020, k047, k065, k067, k068, k082, k093, k117, k123, k125, k127,
+k131, k132, k142, k149, k150 — see the bank's git history for the
+old wording). Verified quotes and the 175 verbatim Vietnamese
+proverbs were left untouched.
+
 Grounding rules (enforced when the bank was built, keep them for any new
 item you add):
 
@@ -323,19 +330,32 @@ If your group thread is rejected, use the Facebook Group fallback above.
 | `requirements.txt` | `Pillow`, `requests` (only free/open libraries) |
 | `state.json` | Posted ids + dates (30-day no-repeat memory; committed back by Actions) |
 | `.github/workflows/post-daily.yml` | GitHub Actions, 5 runs/day, Chicago daytime |
-| `posters/` | Sample posters (`sample-1..7.jpg`) + generated posters at runtime |
+| `assets/covers/` | Real book covers (`<slug>.webp`, from kalannestudio.com/covers/) for the poster thumbnails |
+| `posters/` | Sample posters (`sample-1..11.jpg`) + generated posters at runtime |
 
 ## Posters
 
-`poster.py` renders 1200×1200 JPEGs — top to bottom — a large serif
-quote, the attribution line (real author, or "Vietnamese proverb", or
-nothing), the book title in parentheses, `kalannestudio.com`, and the
-Kalanne logo at the bottom. **No "Kalanne by Le" text on the poster** —
-the logo alone is the brand. The logo ships in the repo at
-`assets/logo.jpg` (a copy of the brand asset); if that file is missing,
-`poster.py` falls back to `../redesign/logo.jpg` (the workspace layout)
-and renders without a logo rather than printing brand text. Pass
-`--logo <path>` to point elsewhere.
+`poster.py` renders 1200×1200 JPEGs. **v2 design (2026-11-29):** the
+whole content block is one vertically centred group — quote (hero,
+bold serif, scaled up for short quotes) → attribution line (real
+author, or "Vietnamese proverb", or nothing) → book title in small
+caps with letter-spacing → `kalannestudio.com` → Kalanne logo (bigger,
+never cropped). A thin **element spine** runs down the left edge,
+coloured by the item's book element: Earth warm brown, Water deep
+teal-blue, Fire terracotta, Air slate grey, gold for library /
+community items. Book items also get a **real cover thumbnail** on
+top (from `assets/covers/<slug>.webp`); the cover is adaptive — full
+size (200 px) for short quotes, smaller (160/120 px) for longer ones,
+and dropped entirely when the quote is long, so the quote never
+shrinks below 56 pt and the logo never clips. **No "Kalanne by Le"
+text on the poster** — the logo alone is the brand. The logo ships in
+the repo at `assets/logo.jpg` (a copy of the brand asset); if that
+file is missing, `poster.py` falls back to `../redesign/logo.jpg`
+(the workspace layout) and renders without a logo rather than
+printing brand text. Pass `--logo <path>` to point elsewhere.
+`post.py` passes the element and cover automatically
+(`element_for` / `cover_for`); `poster.py` also accepts
+`--element earth|water|fire|air` and `--cover <path|slug>` directly.
 
 Two styles:
 
@@ -351,7 +371,8 @@ Two styles:
   `poster_style` in the bank to override per item.
 
 ```bash
-python3 poster.py --samples                       # 7 sample posters
+python3 poster.py --samples                       # 7 sample posters (v1)
+python3 poster.py --v2-samples                    # 4 v2 samples (8–11)
 python3 poster.py --text "Some books find you." --out posters/x.jpg
 python3 poster.py --text "Fire tests gold. Hardship tests strength." \
     --attribution "Vietnamese proverb" \
@@ -372,6 +393,12 @@ proverb "When the mind is at peace, all things are at peace."
 (The Four Elements — Air); 6 mindset style, sample 2's quote with
 yellow highlight + red underline; 7 mindset style, sample 5's quote
 with yellow highlight + red underline.
+
+The 4 v2 samples (`--v2-samples`): 8 kalanne v2, short quote, Fire
+spine (The No You Keep); 9 kalanne v2, long verified Epictetus quote
+(k158, 102 chars), Air spine, spine-only; 10 mindset v2, Vietnamese
+proverb, Fire spine, tighter highlight + crisper underline; 11 same
+quote as 8 with the real The No You Keep cover on top (Fire spine).
 
 ## Troubleshooting
 

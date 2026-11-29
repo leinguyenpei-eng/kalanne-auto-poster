@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Kalanne by Le — branded quote poster generator.
+"""Kalanne by Le — branded quote poster generator (v2, 2026-11-29).
 
 Creates 1200x1200 cream/gold posters (Facebook + Telegram square format).
 
 NHAT's poster format (2026-11-28), top to bottom:
-    QUOTE (large serif, hero)
+    QUOTE (large bold serif, hero)
     famous person's name — only for verified real quotes
         ("Vietnamese proverb" for proverbs; nothing for original aphorisms)
-    (Book Title) — in parentheses
+    (Book Title) — small caps, letter-spaced, in parentheses
     kalannestudio.com
     Kalanne LOGO (image at the bottom)
 
@@ -15,9 +15,29 @@ NO "Kalanne by Le" TEXT anywhere on the poster — the logo alone carries
 the brand. If the logo file is missing, the poster is rendered without it
 (no text fallback).
 
+v2 design (2026-11-29, truth-mode redesign — NHAT: "clean but too quiet,
+does not stop the scroll"):
+  * The whole content block (quote -> attribution -> book -> rule ->
+    website -> logo, plus an optional cover) is ONE group, vertically
+    centred, with tight fixed gaps — no more dead cream between the quote
+    and the book line.
+  * The quote is the hero: bold serif in BOTH styles, scaled up for short
+    quotes (up to 118 pt) so a one-liner fills the poster instead of
+    floating in empty space.
+  * A thin ELEMENT SPINE on the left edge colour-codes the book's element
+    (Earth warm brown / Water deep teal / Fire terracotta / Air slate
+    grey; gold for library/community items with no book element). One
+    system, both styles.
+  * Mindset style keeps cream paper + yellow highlight + red underline +
+    watermark, with the highlight tightened to the glyphs and a crisper
+    underline; it shares the same spine and centred-group layout.
+  * Optional real book-cover thumbnail above the quote (--cover), using
+    the verified covers from kalannestudio.com/covers/<slug>.webp.
+
 Usage:
     python poster.py --text "Some books find you." --out posters/sample-1.jpg
-    python poster.py --samples            # generate the 5 built-in samples
+    python poster.py --samples            # generate the 7 built-in samples
+    python poster.py --v2-samples         # generate the v2 samples 8-11
     python poster.py --text "..." --attribution "Vietnamese proverb" \
         --book-title "The Resilience Equation" --out out.jpg
 
@@ -51,6 +71,51 @@ INK = (26, 26, 26)
 HIGHLIGHT = (255, 224, 138)
 RED = (192, 57, 43)
 WATERMARK_GREY = (140, 130, 115)
+
+# Four Elements spine colours (v2 anchor). Earth = warm brown, Water =
+# deep teal-blue, Fire = terracotta, Air = slate grey.
+ELEMENT_COLORS = {
+    "earth": (122, 74, 33),
+    "water": (37, 107, 110),
+    "fire": (201, 79, 30),
+    "air": (95, 114, 133),
+}
+
+BOOK_ELEMENTS = {
+    "Metabolic Sabotage": "earth",
+    "In Sync With Yourself": "earth",
+    "Quietly Rich": "earth",
+    "When Love Becomes Chains": "water",
+    "The Geyser Effect": "water",
+    "The Woman He Cannot Possess": "water",
+    "Borrowed Death": "water",
+    "Burned Out and Still Standing": "fire",
+    "The Resilience Equation": "fire",
+    "The Three Non-Negotiables": "fire",
+    "Hired by Friday": "fire",
+    "The Time You Actually Control": "fire",
+    "The Mindset You Inherited": "fire",
+    "The No You Keep": "fire",
+    "The Winning Illusion": "air",
+    "Think Like a Stoic, Live Like One": "air",
+    "The Last Thirty-Four Seconds": "air",
+    "Cracking the Baccarat Code": "air",
+}
+
+
+def element_for(book_title: str | None) -> str | None:
+    """Element ("earth"/"water"/"fire"/"air") for a book title, or None.
+
+    Handles the 18 books plus the "The Four Elements — <Element>" items.
+    Library/community/newsletter items have no element (gold spine).
+    """
+    if not book_title:
+        return None
+    for element in ("earth", "water", "fire", "air"):
+        if f"— {element.capitalize()}" in book_title:
+            return element
+    return BOOK_ELEMENTS.get(book_title)
+
 
 SIZE = 1200  # square poster, works for Facebook + Telegram
 
@@ -114,15 +179,19 @@ def wrap_text(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont
 
 
 def fit_quote(draw: ImageDraw.ImageDraw, text: str, max_width: int,
-              max_height: int, bold: bool = False) -> tuple[list[str], ImageFont.FreeTypeFont]:
-    """Pick the largest serif size (84 -> 36) whose wrapped text fits."""
-    for size in range(84, 35, -2):
+              max_height: int, bold: bool = True) -> tuple[list[str], ImageFont.FreeTypeFont]:
+    """Pick the largest serif size (118 -> 40) whose wrapped text fits.
+
+    Short quotes get the biggest sizes, so a one-liner fills the poster
+    instead of floating in empty cream.
+    """
+    for size in range(118, 39, -2):
         font = load_font(size, bold=bold)
         lines = wrap_text(draw, text, font, max_width)
-        line_height = int(size * 1.45)
+        line_height = int(size * 1.42)
         if len(lines) * line_height <= max_height:
             return lines, font
-    font = load_font(36, bold=bold)
+    font = load_font(40, bold=bold)
     return wrap_text(draw, text, font, max_width), font
 
 
@@ -177,6 +246,45 @@ def _flat_phrase_spans(lines: list[list[str]], phrase: str) -> dict[int, list[tu
     return merged
 
 
+def tracked_width(draw: ImageDraw.ImageDraw, text: str,
+                  font: ImageFont.FreeTypeFont, tracking: int) -> int:
+    """Pixel width of `text` drawn with `tracking` px between characters."""
+    if not text:
+        return 0
+    return int(draw.textlength(text, font=font)) + tracking * (len(text) - 1)
+
+
+def wrap_tracked(draw: ImageDraw.ImageDraw, text: str,
+                 font: ImageFont.FreeTypeFont, tracking: int,
+                 max_width: int) -> list[str]:
+    """Word-wrap for letter-spaced (small-caps) text."""
+    words = text.split()
+    if not words:
+        return []
+    lines: list[str] = []
+    current = words[0]
+    for word in words[1:]:
+        trial = f"{current} {word}"
+        if tracked_width(draw, trial, font, tracking) <= max_width:
+            current = trial
+        else:
+            lines.append(current)
+            current = word
+    lines.append(current)
+    return lines
+
+
+def draw_tracked(draw: ImageDraw.ImageDraw, cx: int, y: int, text: str,
+                 font: ImageFont.FreeTypeFont, tracking: int,
+                 fill: tuple[int, int, int]) -> None:
+    """Draw `text` centred on `cx`, with `tracking` px between characters."""
+    total = tracked_width(draw, text, font, tracking)
+    x = cx - total // 2
+    for ch in text:
+        draw.text((x, y), ch, font=font, fill=fill)
+        x += int(draw.textlength(ch, font=font)) + tracking
+
+
 def default_logo_path() -> str | None:
     """Find the Kalanne logo: repo-local copy first, workspace fallback."""
     base = os.path.dirname(os.path.abspath(__file__))
@@ -210,34 +318,59 @@ def load_logo(logo_path: str | None, max_w: int, max_h: int):
     return logo.resize((new_w, new_h), Image.LANCZOS)
 
 
+def load_cover(cover_path: str | None, width: int):
+    """Load a real book cover, scaled to `width` (aspect kept)."""
+    if not cover_path or not os.path.exists(cover_path):
+        return None
+    try:
+        raw = Image.open(cover_path).convert("RGB")
+    except OSError:
+        return None
+    scale = width / raw.width
+    return raw.resize((width, int(raw.height * scale)), Image.LANCZOS)
+
+
 def make_poster(quote: str, out_path: str, attribution: str | None = None,
                 book_title: str | None = None, logo_path: str | None = None,
                 subline: str | None = None, style: str = "kalanne",
                 highlight: str | None = None,
-                underline: str | None = None) -> str:
+                underline: str | None = None,
+                element: str | None = None, cover_path: str | None = None,
+                band: str = "left") -> str:
     """Render one poster and save it. Returns the output path.
 
-    Layout (top to bottom): quote (hero) -> attribution ("— author" or
-    "— Vietnamese proverb", only when given) -> "(Book Title)" ->
+    v2 layout (top to bottom, ONE vertically centred group): optional
+    cover thumbnail -> quote (hero, bold serif) -> attribution
+    ("— author" or "— Vietnamese proverb", only when given) ->
+    "(Book Title)" in small caps with letter-spacing -> gold rule ->
     kalannestudio.com -> Kalanne logo. No brand text anywhere.
     `subline` is a backwards-compatible alias for `book_title`.
 
+    A thin element spine runs down the left edge (or across the top with
+    band="top"), coloured by the book's element; library/community items
+    get a gold spine. `element` is derived from `book_title` when omitted.
+
     Styles:
-      kalanne (default) — cream/gold Kalanne look, double gold border.
+      kalanne (default) — cream/gold Kalanne look, single gold border.
       mindset — Mindset Reading look: cream paper background, black bold
-        serif quote, yellow highlight behind `highlight` phrase, red
-        underline under each word in `underline` (comma-separated), small
-        kalannestudio.com watermark at the very bottom centre.
+        serif quote, yellow highlight behind `highlight` phrase (tight to
+        the glyphs), red underline under each word in `underline`
+        (comma-separated), kalannestudio.com in small grey as the footer.
     """
     if book_title is None and subline is not None:
         book_title = subline
     if logo_path is None:
         logo_path = default_logo_path()
+    if element is None:
+        element = element_for(book_title)
     mindset = (style == "mindset")
     bg = PAPER if mindset else CREAM
     quote_fill = INK if mindset else BROWN_DARK
     img = Image.new("RGB", (SIZE, SIZE), bg)
     draw = ImageDraw.Draw(img)
+
+    spine = ELEMENT_COLORS.get(element, GOLD_DARK) if element else GOLD_DARK
+    border_col = (90, 80, 60) if mindset else GOLD_DARK
 
     if mindset:
         # Paper texture: faint fibre speckles (fixed seed, deterministic).
@@ -247,97 +380,125 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
             x = rng.randint(40, SIZE - 40)
             y = rng.randint(40, SIZE - 40)
             draw.point((x, y), fill=(232, 226, 208))
-        draw.rectangle([28, 28, SIZE - 28, SIZE - 28], outline=(90, 80, 60),
-                       width=2)
+
+    # Single outer border.
+    draw.rectangle([28, 28, SIZE - 28, SIZE - 28], outline=border_col,
+                   width=3)
+
+    # Element spine (the v2 anchor). Left: a vertical bar inside the
+    # border; top: a horizontal bar under the top border.
+    if band == "left":
+        draw.rounded_rectangle([48, 48, 74, SIZE - 48], radius=13, fill=spine)
+        cx = 612  # optical centre of the space right of the spine
+    elif band == "top":
+        draw.rounded_rectangle([48, 48, SIZE - 48, 74], radius=13, fill=spine)
+        cx = SIZE // 2
     else:
-        # Double gold border.
-        draw.rectangle([28, 28, SIZE - 28, SIZE - 28], outline=GOLD_DARK, width=3)
-        draw.rectangle([44, 44, SIZE - 44, SIZE - 44], outline=GOLD, width=2)
+        cx = SIZE // 2
 
-    # Logo at the bottom (brand mark; max 460 x 250).
-    # Kalanne: bottom edge at SIZE-64. Mindset: bottom edge at SIZE-92 so
-    # the watermark fits between the logo and the border.
-    logo = load_logo(logo_path, max_w=460, max_h=250)
-    logo_bottom = SIZE - 92 if mindset else SIZE - 64
-    logo_top = logo_bottom
-    if logo is not None:
-        logo_top -= logo.height
-        img.paste(logo, ((SIZE - logo.width) // 2, logo_top))
+    # ---- measure every block first, then centre the whole group ----
+    # Logo (bigger in v2: max 560 x 260).
+    logo = load_logo(logo_path, max_w=560, max_h=260)
+    logo_h = logo.height if logo is not None else 0
 
-    if mindset:
-        # Small watermark at the very bottom centre, below the logo.
-        wm_font = load_font(28)
-        draw.text((SIZE // 2, SIZE - 56), "kalannestudio.com", font=wm_font,
-                  fill=WATERMARK_GREY, anchor="mm")
-        website_y = None
-        rule_y = logo_top - 40
-    else:
-        # Website line above the logo.
-        foot_font = load_font(40, bold=True)
-        website_y = logo_top - 52
-        draw.text((SIZE // 2, website_y), "kalannestudio.com", font=foot_font,
-                  fill=BROWN, anchor="mm")
-
-        # Gold rule above the website.
-        rule_y = website_y - 72
-    rule_w = 180
-    draw.line([(SIZE // 2 - rule_w // 2, rule_y),
-               (SIZE // 2 + rule_w // 2, rule_y)],
-              fill=TERRACOTTA if not mindset else (90, 80, 60), width=4)
-
-    # Book title line "(Title)" above the rule.
-    book_lines: list[str] = []
-    book_font = load_font(40, bold=True)
-    if book_title:
-        book_lines = wrap_text(draw, f"({book_title})", book_font, max_width=920)
-    book_block_h = len(book_lines) * int(40 * 1.4) if book_lines else 0
-    book_y = rule_y - 68 - book_block_h // 2  # centre of the book block
-    if book_lines:
-        by = book_y - book_block_h // 2
-        for b in book_lines:
-            draw.text((SIZE // 2, by), b, font=book_font, fill=BROWN_DARK,
-                      anchor="ma")
-            by += int(40 * 1.4)
-
-    # Attribution line ("— author" / "— Vietnamese proverb") above the book.
+    # Attribution line ("— author" / "— Vietnamese proverb").
+    attr_font = load_font(34, italic=True)
     attr_lines: list[str] = []
-    attr_font = load_font(36, italic=True)
     if attribution:
         attr_lines = wrap_text(draw, f"— {attribution}", attr_font,
-                               max_width=920)
-    attr_block_h = len(attr_lines) * int(36 * 1.4) if attr_lines else 0
-    attr_y = book_y - book_block_h // 2 - 66 - attr_block_h // 2
-    if attr_lines:
-        ay = attr_y - attr_block_h // 2
-        for a in attr_lines:
-            draw.text((SIZE // 2, ay), a, font=attr_font, fill=BROWN,
-                      anchor="ma")
-            ay += int(36 * 1.4)
+                               max_width=860)
+    attr_h = len(attr_lines) * int(34 * 1.45) if attr_lines else 0
 
-    # Quote: hero, auto-fit serif, centred in the space above the
-    # attribution (or the book title when there is no attribution).
-    # Mindset style: black bold serif; yellow highlight behind the
-    # `highlight` phrase and a red underline under each `underline` word.
-    quote_bottom = (attr_y - attr_block_h // 2 - 48) if attr_lines \
-        else (book_y - book_block_h // 2 - 48)
-    quote_top = 120
-    lines, font = fit_quote(draw, quote, max_width=920,
-                            max_height=quote_bottom - quote_top,
-                            bold=mindset)
-    line_height = int(font.size * 1.45)
-    total_h = len(lines) * line_height
-    text_y = quote_top + max(0, ((quote_bottom - quote_top) - total_h) // 2)
+    # Book title: small caps (uppercase + letter-spacing), bold.
+    book_font = load_font(36, bold=True)
+    book_tracking = 3
+    book_lines: list[str] = []
+    if book_title:
+        book_lines = wrap_tracked(draw, f"({book_title.upper()})", book_font,
+                                  book_tracking, max_width=860)
+    book_h = len(book_lines) * int(36 * 1.5) if book_lines else 0
+
+    # Website footer line.
+    foot_font = load_font(30) if mindset else load_font(38, bold=True)
+    foot_fill = WATERMARK_GREY if mindset else BROWN
+    foot_h = int(38 * 1.4) if not mindset else int(30 * 1.4)
+
+    # Fixed gaps inside the group (GAP_COVER_QUOTE is re-decided after
+    # the cover-size decision below: 30 with a cover, 0 without).
+    GAP_COVER_QUOTE = 30
+    GAP_QUOTE_ATTR = 40
+    GAP_ATTR_BOOK = 30
+    GAP_BOOK_RULE = 36
+    GAP_RULE_FOOT = 32
+    GAP_FOOT_LOGO = 30
+    RULE_H = 4
+
+    footer_h = 0
+    if attr_lines:
+        footer_h += GAP_QUOTE_ATTR + attr_h
+    if book_lines:
+        footer_h += (GAP_ATTR_BOOK if attr_lines else GAP_QUOTE_ATTR) + book_h
+    footer_h += (GAP_BOOK_RULE + RULE_H + GAP_RULE_FOOT + foot_h
+                 + GAP_FOOT_LOGO + logo_h)
+
+    # The cover is a bonus anchor, never at the quote's expense: try it
+    # large first (200 px), then smaller (160, 120), and keep the first
+    # size that still leaves the quote at 56 pt or larger. A long quote
+    # (e.g. Epictetus k158) gets no cover at all and renders spine-only
+    # instead of shrinking the hero text or clipping the logo.
+    quote_top_limit = 88
+    quote_bottom_limit = 1120 - footer_h
+    cover = None
+    cover_h = 0
+    if cover_path:
+        for width in (200, 160, 120):
+            cand = load_cover(cover_path, width=width)
+            if cand is None:
+                break
+            max_h_with_cover = (quote_bottom_limit - quote_top_limit
+                                - cand.height - GAP_COVER_QUOTE)
+            _, font_try = fit_quote(draw, quote, max_width=860,
+                                    max_height=max_h_with_cover, bold=True)
+            if font_try.size >= 56:
+                cover, cover_h = cand, cand.height
+                break
+    GAP_COVER_QUOTE = 30 if cover is not None else 0
+    quote_max_h = max(120, quote_bottom_limit - quote_top_limit
+                      - cover_h - GAP_COVER_QUOTE)
+    lines, font = fit_quote(draw, quote, max_width=860,
+                            max_height=quote_max_h, bold=True)
+    line_height = int(font.size * 1.42)
+    quote_h = len(lines) * line_height
+
+    total_h = (cover_h + GAP_COVER_QUOTE + quote_h + footer_h)
+    # Safety net: shrink the quote (never below 40 pt) until the whole
+    # group fits the frame — no clipped logo, ever.
+    while total_h > 1032 and font.size > 40:
+        size = font.size - 2
+        font = load_font(size, bold=True)
+        lines = wrap_text(draw, quote, font, max_width=860)
+        line_height = int(size * 1.42)
+        quote_h = len(lines) * line_height
+        total_h = cover_h + GAP_COVER_QUOTE + quote_h + footer_h
+    y = max(quote_top_limit, (SIZE - total_h) // 2)
+
+    # ---- draw, top to bottom ----
+    if cover is not None:
+        img.paste(cover, (cx - cover.width // 2, y))
+        y += cover_h + GAP_COVER_QUOTE
+
+    quote_y = y
     underline_words = {_norm_word(w) for w in (underline or "").split(",")
                        if _norm_word(w)}
     # Cross-line highlight spans: {line_index: [(start_word, end_word)]}.
     hl_spans = _flat_phrase_spans([ln.split() for ln in lines], highlight) \
         if highlight else {}
+    text_y = quote_y
     for li, line in enumerate(lines):
         words = line.split()
         # True bounding box of the rendered line (anchor "ma" = ascender
         # middle), so highlight/underline sit on the real glyphs.
-        bbox = draw.textbbox((SIZE // 2, text_y), line, font=font,
-                             anchor="ma")
+        bbox = draw.textbbox((cx, text_y), line, font=font, anchor="ma")
         line_x0, line_y0, line_x1, line_y1 = bbox
         # Word x-offsets within the line (from the true left edge).
         offsets = []
@@ -345,25 +506,53 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
         for w in words:
             offsets.append(x)
             x += draw.textlength(w + " ", font=font)
-        # Yellow highlight behind the key phrase (may span lines).
+        # Yellow highlight, tight to the glyphs (v2: less padding).
         for (s, e) in hl_spans.get(li, []):
-            hx0 = offsets[s] - 6
+            hx0 = offsets[s] - 4
             hx1 = (offsets[e - 1]
-                   + draw.textlength(words[e - 1], font=font) + 6)
-            draw.rectangle([hx0, line_y0 - 4, hx1, line_y1 + 4],
+                   + draw.textlength(words[e - 1], font=font) + 4)
+            draw.rectangle([hx0, line_y0 - 2, hx1, line_y1 + 3],
                            fill=HIGHLIGHT)
-        draw.text((SIZE // 2, text_y), line, font=font, fill=quote_fill,
+        draw.text((cx, text_y), line, font=font, fill=quote_fill,
                   anchor="ma")
-        # Red underline just below the baseline of key words.
+        # Red underline, crisper (v2: thicker, closer to the baseline).
         if underline_words:
             for i, w in enumerate(words):
                 if _norm_word(w) in underline_words:
                     ux0 = offsets[i] - 2
                     ux1 = offsets[i] + draw.textlength(w, font=font) + 2
-                    draw.line([(ux0, line_y1 + 6),
-                               (ux1, line_y1 + 6)],
-                              fill=RED, width=4)
+                    draw.line([(ux0, line_y1 + 4),
+                               (ux1, line_y1 + 4)],
+                              fill=RED, width=5)
         text_y += line_height
+    y = quote_y + quote_h
+
+    # Attribution.
+    if attr_lines:
+        y += GAP_QUOTE_ATTR
+        for a in attr_lines:
+            draw.text((cx, y), a, font=attr_font, fill=BROWN, anchor="ma")
+            y += int(34 * 1.45)
+
+    # Book title, small caps with letter-spacing.
+    if book_lines:
+        y += GAP_ATTR_BOOK if attr_lines else GAP_QUOTE_ATTR
+        for b in book_lines:
+            draw_tracked(draw, cx, y, b, book_font, book_tracking,
+                         BROWN_DARK)
+            y += int(36 * 1.5)
+
+    # Gold rule, then website, then logo.
+    y += GAP_BOOK_RULE
+    rule_w = 200
+    draw.line([(cx - rule_w // 2, y), (cx + rule_w // 2, y)],
+              fill=TERRACOTTA if not mindset else (90, 80, 60), width=4)
+    y += RULE_H + GAP_RULE_FOOT
+    draw.text((cx, y), "kalannestudio.com", font=foot_font, fill=foot_fill,
+              anchor="ma")
+    y += foot_h + GAP_FOOT_LOGO
+    if logo is not None:
+        img.paste(logo, (cx - logo.width // 2, y))
 
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     img.save(out_path, "JPEG", quality=92)
@@ -394,6 +583,27 @@ SAMPLES = [
      "mindset", "mind is at peace", "peace"),
 ]
 
+# v2 samples (2026-11-29, truth-mode redesign — the final design):
+# 8  kalanne v2, short quote, Fire book, left spine.
+# 9  kalanne v2, long verified quote (Epictetus k158, 102 chars), Air.
+# 10 mindset v2, Vietnamese proverb, Fire spine, tighter highlight.
+# 11 same quote as 8, with the real book-cover thumbnail on top.
+SAMPLES_V2 = [
+    ("A clear no today saves a hundred resentful yeses tomorrow.",
+     None, "The No You Keep", "sample-8.jpg",
+     "kalanne", None, None, None),
+    ("Men are disturbed, not by things, but by the principles and notions "
+     "which they form concerning things.",
+     "Epictetus, Enchiridion 5", "Think Like a Stoic, Live Like One",
+     "sample-9.jpg", "kalanne", None, None, None),
+    ("Fire tests gold. Hardship tests strength.",
+     "Vietnamese proverb", "The Resilience Equation", "sample-10.jpg",
+     "mindset", "Hardship tests strength", "gold", None),
+    ("A clear no today saves a hundred resentful yeses tomorrow.",
+     None, "The No You Keep", "sample-11.jpg",
+     "kalanne", None, None, "the-no-you-keep.webp"),
+]
+
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Kalanne branded poster generator")
@@ -415,15 +625,45 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--underline", default=None,
                         help="Comma-separated words to underline red "
                              "(mindset style)")
+    parser.add_argument("--element", default=None,
+                        choices=["earth", "water", "fire", "air"],
+                        help="Element spine colour (default: derived from "
+                             "the book title)")
+    parser.add_argument("--cover", default=None,
+                        help="Real book-cover image path (or a bare slug, "
+                             "resolved under assets/covers/)")
+    parser.add_argument("--band", default="left",
+                        choices=["left", "top", "none"],
+                        help="Element spine position: left edge, top edge, "
+                             "or none")
     parser.add_argument("--out", default=None, help="Output JPEG path")
     parser.add_argument("--logo", default=None,
                         help="Logo image path (default: assets/logo.jpg)")
     parser.add_argument("--samples", action="store_true",
                         help="Generate the 7 built-in sample posters into posters/")
+    parser.add_argument("--v2-samples", action="store_true",
+                        help="Generate the v2 sample posters 8-11 into posters/")
     args = parser.parse_args(argv)
 
     base = os.path.dirname(os.path.abspath(__file__))
     logo = args.logo or default_logo_path()
+
+    if args.v2_samples:
+        out_dir = os.path.join(base, "posters")
+        covers_dir = os.path.join(base, "assets", "covers")
+        for quote, attribution, book_title, name, style, hl, ul, cover in SAMPLES_V2:
+            cover_path = None
+            if cover:
+                cand = (cover if os.path.sep in cover else
+                        os.path.join(covers_dir, cover))
+                cover_path = cand if os.path.exists(cand) else None
+            path = make_poster(quote, os.path.join(out_dir, name),
+                               attribution=attribution, book_title=book_title,
+                               logo_path=logo, style=style,
+                               highlight=hl, underline=ul,
+                               cover_path=cover_path)
+            print(f"wrote {path}")
+        return 0
 
     if args.samples:
         out_dir = os.path.join(base, "posters")
@@ -436,11 +676,21 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if not args.text or not args.out:
-        parser.error("--samples or both --text and --out are required")
+        parser.error("--samples, --v2-samples, or both --text and --out are required")
+    cover_path = None
+    if args.cover:
+        covers_dir = os.path.join(base, "assets", "covers")
+        cand = (args.cover if os.path.sep in args.cover else
+                os.path.join(covers_dir, args.cover))
+        cover_path = cand if os.path.exists(cand) else None
+        if cover_path is None:
+            print(f"WARNING: cover not found: {args.cover}", file=sys.stderr)
     path = make_poster(args.text, args.out, attribution=args.attribution,
                        book_title=args.book_title or args.subline,
                        logo_path=logo, style=args.style,
-                       highlight=args.highlight, underline=args.underline)
+                       highlight=args.highlight, underline=args.underline,
+                       element=args.element, cover_path=cover_path,
+                       band=args.band)
     print(f"wrote {path}")
     return 0
 
