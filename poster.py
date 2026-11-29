@@ -48,11 +48,23 @@ EVERY poster):
     library, digest, poll, element) get the card with logo + website
     and no cover.
 
+v2.2 design (2026-11-29, NHAT: no white card — one background only):
+  * The white footer card is REMOVED entirely. The bottom strip (cover
+    left, kalannestudio.com centred, logo right) sits directly on the
+    cream background #f7f1e6 — a single background, no second colour
+    anywhere. The cover keeps a thin gold outline.
+  * The logo's white box is fixed properly: assets/logo.png is a
+    transparent-background version of the logo (min-channel alpha +
+    un-multiply + 1 px alpha erosion, both candidate sources were
+    byte-identical), composited with its alpha mask on both styles.
+    logo.jpg stays untouched as the fallback.
+
 Usage:
     python poster.py --text "Some books find you." --out posters/sample-1.jpg
     python poster.py --samples            # generate the 7 built-in samples
     python poster.py --v2-samples         # generate the v2 samples 8-11
     python poster.py --v21-samples        # generate the v2.1 samples 12-15
+    python poster.py --v22-samples        # generate the v2.2 samples 16-19
     python poster.py --text "..." --attribution "Vietnamese proverb" \
         --book-title "The Resilience Equation" --out out.jpg
 
@@ -300,9 +312,81 @@ def draw_tracked(draw: ImageDraw.ImageDraw, cx: int, y: int, text: str,
         x += int(draw.textlength(ch, font=font)) + tracking
 
 
-def default_logo_path() -> str | None:
-    """Find the Kalanne logo: repo-local copy first, workspace fallback."""
+def derive_transparent_logo() -> str | None:
+    """Build assets/logo.png (transparent background) from logo.jpg.
+
+    The repo cannot carry the binary PNG through the snapshot push (UTF-8
+    files only), so the transparent logo is derived at runtime from the
+    JPG that ships in the repo — same method that produced the verified
+    local assets/logo.png (2026-11-29): trim the white margins, alpha
+    from the min RGB channel (background is pure white 255; every logo
+    colour has min <= 68), linear ramp 232->248, un-multiply to recover
+    the true colours from white-blended edge pixels, 0.8 px Gaussian
+    blur on the alpha channel only, 1 px alpha erosion to cut the JPEG
+    halo. Returns the PNG path, or None on any failure (caller then
+    falls back to the JPG, white box and all — never a crash).
+    """
     base = os.path.dirname(os.path.abspath(__file__))
+    dst = os.path.join(base, "assets", "logo.png")
+    if os.path.exists(dst):
+        return dst
+    src_path = None
+    for cand in (os.path.join(base, "assets", "logo.jpg"),
+                 os.path.join(base, "..", "redesign", "logo.jpg")):
+        if os.path.exists(cand):
+            src_path = cand
+            break
+    if not src_path:
+        return None
+    try:
+        from PIL import ImageChops, ImageFilter, ImageMath
+        src = Image.open(src_path).convert("RGB")
+        grey = src.convert("L")
+        bbox = grey.point(lambda p: 0 if p > 245 else 255).getbbox()
+        if not bbox:
+            return None
+        pad = 12
+        bbox = (max(0, bbox[0] - pad), max(0, bbox[1] - pad),
+                min(src.width, bbox[2] + pad),
+                min(src.height, bbox[3] + pad))
+        rgb = src.crop(bbox)
+        r, g, b = rgb.split()
+        mn = ImageChops.darker(ImageChops.darker(r, g), b)
+        lut = [255 if v <= 232 else
+               (0 if v >= 248 else int(255 * (248 - v) / 16))
+               for v in range(256)]
+        alpha = mn.point(lut)
+        af = alpha.convert("F")
+
+        def _unmult(band):
+            return ImageMath.eval(
+                "convert((a - 255*(1-b/255.0))/max(b/255.0,0.004), 'L')",
+                a=band.convert("F"), b=af)
+
+        r2, g2, b2 = _unmult(r), _unmult(g), _unmult(b)
+        alpha = alpha.filter(ImageFilter.GaussianBlur(0.8))
+        alpha = alpha.filter(ImageFilter.MinFilter(3))
+        out = Image.merge("RGBA", (r2, g2, b2, alpha))
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        out.save(dst)
+        return dst
+    except Exception:
+        return None
+
+
+def default_logo_path() -> str | None:
+    """Find the Kalanne logo: transparent PNG first, JPG fallback,
+    then the workspace copy. The PNG (assets/logo.png) has a real
+    transparent background; the JPGs have a white background. When the
+    PNG is absent (it cannot travel through the snapshot push), it is
+    derived at runtime from the JPG — see derive_transparent_logo()."""
+    base = os.path.dirname(os.path.abspath(__file__))
+    png = os.path.join(base, "assets", "logo.png")
+    if os.path.exists(png):
+        return png
+    derived = derive_transparent_logo()
+    if derived:
+        return derived
     for cand in (os.path.join(base, "assets", "logo.jpg"),
                  os.path.join(base, "..", "redesign", "logo.jpg")):
         if os.path.exists(cand):
@@ -311,23 +395,38 @@ def default_logo_path() -> str | None:
 
 
 def load_logo(logo_path: str | None, max_w: int, max_h: int):
-    """Load the logo, white margins trimmed, scaled to fit max_w x max_h."""
+    """Load the logo, white margins trimmed, scaled to fit max_w x max_h.
+
+    Returns RGBA when the source has transparency (logo.png — pasted
+    with its alpha mask, so no white box on the cream background),
+    else RGB as before. Never cropped, never altered."""
     if not logo_path or not os.path.exists(logo_path):
         return None
     try:
-        raw = Image.open(logo_path).convert("RGB")
+        raw = Image.open(logo_path)
     except OSError:
         return None
-    grey = raw.convert("L")
-    bbox = grey.point(lambda p: 0 if p > 245 else 255).getbbox()
-    if bbox:
-        pad = 12
-        bbox = (max(0, bbox[0] - pad), max(0, bbox[1] - pad),
-                min(raw.width, bbox[2] + pad),
-                min(raw.height, bbox[3] + pad))
-        logo = raw.crop(bbox)
+    pad = 12
+    if raw.mode == "RGBA":
+        bbox = raw.getchannel("A").getbbox()
+        if bbox:
+            bbox = (max(0, bbox[0] - pad), max(0, bbox[1] - pad),
+                    min(raw.width, bbox[2] + pad),
+                    min(raw.height, bbox[3] + pad))
+            logo = raw.crop(bbox)
+        else:
+            logo = raw
     else:
-        logo = raw
+        rgb = raw.convert("RGB")
+        grey = rgb.convert("L")
+        bbox = grey.point(lambda p: 0 if p > 245 else 255).getbbox()
+        if bbox:
+            bbox = (max(0, bbox[0] - pad), max(0, bbox[1] - pad),
+                    min(rgb.width, bbox[2] + pad),
+                    min(rgb.height, bbox[3] + pad))
+            logo = rgb.crop(bbox)
+        else:
+            logo = rgb
     scale = min(max_w / logo.width, max_h / logo.height)
     new_w, new_h = int(logo.width * scale), int(logo.height * scale)
     return logo.resize((new_w, new_h), Image.LANCZOS)
@@ -366,20 +465,23 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
                 band: str = "left", strip: str = "cover-left") -> str:
     """Render one poster and save it. Returns the output path.
 
-    v2.1 layout (top to bottom): quote (hero, bold serif) -> attribution
+    v2.2 layout (top to bottom): quote (hero, bold serif) -> attribution
     ("— author" or "— Vietnamese proverb", only when given) ->
     "(Book Title)" in small caps with letter-spacing -> gold rule ->
-    BOTTOM STRIP: a white footer card holding the real book cover on
-    one side, kalannestudio.com centred, and the Kalanne logo on the
-    other side. `strip="cover-left"` (default) puts the cover left and
-    the logo right; `"cover-right"` swaps them. No brand text anywhere
-    else. `subline` is a backwards-compatible alias for `book_title`.
+    BOTTOM STRIP, directly on the cream background (no card, no second
+    background colour): the real book cover on one side,
+    kalannestudio.com centred, and the Kalanne logo on the other side.
+    `strip="cover-left"` (default) puts the cover left and the logo
+    right; `"cover-right"` swaps them. No brand text anywhere else.
+    `subline` is a backwards-compatible alias for `book_title`.
 
     The cover is ALWAYS present for book items (170 px tall in the
     strip) — long quotes keep their size (never below 56 pt) because
     the strip is fixed and the quote block lives above it. Non-book
     items (tools / newsletter / library / digest / poll / element) get
-    the card with logo + website and no cover.
+    the strip with logo + website and no cover. The logo is the
+    transparent PNG (assets/logo.png) pasted with its alpha mask, so
+    there is no white box on the cream background.
 
     A thin element spine runs down the left edge (or across the top with
     band="top"), coloured by the book's element; library/community items
@@ -390,7 +492,7 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
       mindset — Mindset Reading look: cream paper background, black bold
         serif quote, yellow highlight behind `highlight` phrase (tight to
         the glyphs), red underline under each word in `underline`
-        (comma-separated), kalannestudio.com in the strip card.
+        (comma-separated), kalannestudio.com in the strip.
     """
     if book_title is None and subline is not None:
         book_title = subline
@@ -431,16 +533,16 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
     else:
         cx = SIZE // 2
 
-    # ---- v2.1 bottom strip: a white footer card holding the book cover
-    # on one side and the Kalanne logo on the other, with
-    # kalannestudio.com centred between them. The cover is ALWAYS
-    # present for book items (170 px tall); the logo's white background
-    # blends into the white card, so the white-box artifact is gone
-    # (the logo file itself is untouched). ----
-    CARD_X0, CARD_X1 = 100, 1100
-    CARD_H = 200
-    CARD_Y1 = SIZE - 60
-    CARD_Y0 = CARD_Y1 - CARD_H
+    # ---- v2.2 bottom strip: NO card. The book cover, the website
+    # line and the Kalanne logo sit directly on the cream background —
+    # one single background, no second colour anywhere (NHAT 2026-11-29).
+    # The cover is ALWAYS present for book items (170 px tall); the
+    # transparent logo (assets/logo.png) is pasted with its alpha mask,
+    # so the old white-box artifact is gone without any card. ----
+    STRIP_X0, STRIP_X1 = 100, 1100
+    STRIP_H = 200
+    STRIP_Y1 = SIZE - 60
+    STRIP_Y0 = STRIP_Y1 - STRIP_H
     COVER_H = 170
     LOGO_MAX_H = 150
 
@@ -469,7 +571,7 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
                                   book_tracking, max_width=860)
     book_h = len(book_lines) * int(36 * 1.5) if book_lines else 0
 
-    # Website line (drawn centred in the strip card).
+    # Website line (drawn centred in the strip).
     foot_font = load_font(30) if mindset else load_font(38, bold=True)
 
     # Fixed gaps inside the quote block (the website line and the logo
@@ -487,10 +589,10 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
     footer_h += GAP_BOOK_RULE + RULE_H
 
     # The quote block lives above the strip: top 88, bottom 36 px above
-    # the card. The cover is always in the strip, so the quote keeps its
+    # the strip. The cover is always in the strip, so the quote keeps its
     # full height — long quotes stay at 56 pt or larger.
     block_top = 88
-    block_bottom = CARD_Y0 - 36
+    block_bottom = STRIP_Y0 - 36
     quote_max_h = max(120, block_bottom - block_top - footer_h)
     lines, font = fit_quote(draw, quote, max_width=860,
                             max_height=quote_max_h, bold=True)
@@ -571,35 +673,36 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
     draw.line([(cx - rule_w // 2, y), (cx + rule_w // 2, y)],
               fill=TERRACOTTA if not mindset else (90, 80, 60), width=4)
 
-    # ---- bottom strip: white footer card ----
-    # The logo's white background blends into the card, so the white
-    # box is gone; the cover gets a thin gold outline so it sits crisp
-    # on the white card. No-cover items keep the same card with the
-    # website centred and the logo on the right.
-    draw.rounded_rectangle([CARD_X0, CARD_Y0, CARD_X1, CARD_Y1],
-                           radius=18, fill=(255, 255, 255),
-                           outline=border_col, width=2)
-    card_cy = CARD_Y0 + CARD_H // 2
+    # ---- bottom strip, directly on the cream background (v2.2: no
+    # card, no second background colour). The cover keeps a thin gold
+    # outline so it sits crisp on cream; the logo is pasted with its
+    # alpha mask (transparent PNG), so there is no white box. No-cover
+    # items keep the same strip with the website centred and the logo
+    # on the right.
+    strip_cy = STRIP_Y0 + STRIP_H // 2
     if strip == "cover-right":
-        cover_x = CARD_X1 - 22 - cover_w
-        logo_x = CARD_X0 + 22
+        cover_x = STRIP_X1 - 22 - cover_w
+        logo_x = STRIP_X0 + 22
     else:  # "cover-left" (default): cover left, logo right
-        cover_x = CARD_X0 + 22
-        logo_x = CARD_X1 - 22 - logo_w
+        cover_x = STRIP_X0 + 22
+        logo_x = STRIP_X1 - 22 - logo_w
     if cover is not None:
-        cover_y = CARD_Y0 + (CARD_H - cover.height) // 2
+        cover_y = STRIP_Y0 + (STRIP_H - cover.height) // 2
         img.paste(cover, (cover_x, cover_y))
         draw.rectangle([cover_x, cover_y,
                         cover_x + cover.width - 1,
                         cover_y + cover.height - 1],
                        outline=GOLD_DARK, width=2)
-    # Website centred in the card.
+    # Website centred in the strip.
     web_fill = BROWN if not mindset else (110, 100, 85)
-    draw.text((600, card_cy), "kalannestudio.com", font=foot_font,
+    draw.text((600, strip_cy), "kalannestudio.com", font=foot_font,
               fill=web_fill, anchor="ma")
     if logo is not None:
-        logo_y = CARD_Y0 + (CARD_H - logo.height) // 2
-        img.paste(logo, (logo_x, logo_y))
+        logo_y = STRIP_Y0 + (STRIP_H - logo.height) // 2
+        if logo.mode == "RGBA":
+            img.paste(logo, (logo_x, logo_y), logo)
+        else:
+            img.paste(logo, (logo_x, logo_y))
 
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     img.save(out_path, "JPEG", quality=92)
@@ -674,6 +777,29 @@ SAMPLES_V21 = [
      "kalanne", None, None, "quietly-rich.webp"),
 ]
 
+# v2.2 samples (2026-11-29, NHAT: white card removed, one background):
+# same 4 quotes as samples 12-15, for direct comparison.
+# 16 kalanne v2.2, No You Keep quote, Fire spine, no card.
+# 17 kalanne v2.2, long Epictetus k158, Air spine, no card.
+# 18 mindset v2.2, Vietnamese proverb, Fire spine, no card.
+# 19 kalanne v2.2, short proverb, Quietly Rich, Earth spine, no card.
+SAMPLES_V22 = [
+    ("A clear no today saves a hundred resentful yeses tomorrow.",
+     None, "The No You Keep", "sample-16.jpg",
+     "kalanne", None, None, "the-no-you-keep.webp"),
+    ("Men are disturbed, not by things, but by the principles and notions "
+     "which they form concerning things.",
+     "Epictetus, Enchiridion 5", "Think Like a Stoic, Live Like One",
+     "sample-17.jpg", "kalanne", None, None, "think-like-a-stoic.webp"),
+    ("Fire tests gold. Hardship tests strength.",
+     "Vietnamese proverb", "The Resilience Equation", "sample-18.jpg",
+     "mindset", "Hardship tests strength", "gold",
+     "the-resilience-equation.webp"),
+    ("Knowing enough is being rich.",
+     "Vietnamese proverb", "Quietly Rich", "sample-19.jpg",
+     "kalanne", None, None, "quietly-rich.webp"),
+]
+
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Kalanne branded poster generator")
@@ -719,10 +845,29 @@ def main(argv: list[str] | None = None) -> int:
                         help="Generate the v2 sample posters 8-11 into posters/")
     parser.add_argument("--v21-samples", action="store_true",
                         help="Generate the v2.1 sample posters 12-15 into posters/")
+    parser.add_argument("--v22-samples", action="store_true",
+                        help="Generate the v2.2 sample posters 16-19 into posters/")
     args = parser.parse_args(argv)
 
     base = os.path.dirname(os.path.abspath(__file__))
     logo = args.logo or default_logo_path()
+
+    if args.v22_samples:
+        out_dir = os.path.join(base, "posters")
+        covers_dir = os.path.join(base, "assets", "covers")
+        for quote, attribution, book_title, name, style, hl, ul, cover in SAMPLES_V22:
+            cover_path = None
+            if cover:
+                cand = (cover if os.path.sep in cover else
+                        os.path.join(covers_dir, cover))
+                cover_path = cand if os.path.exists(cand) else None
+            path = make_poster(quote, os.path.join(out_dir, name),
+                               attribution=attribution, book_title=book_title,
+                               logo_path=logo, style=style,
+                               highlight=hl, underline=ul,
+                               cover_path=cover_path)
+            print(f"wrote {path}")
+        return 0
 
     if args.v21_samples:
         out_dir = os.path.join(base, "posters")

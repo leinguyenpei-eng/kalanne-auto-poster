@@ -324,7 +324,8 @@ If your group thread is rejected, use the Facebook Group fallback above.
 |---|---|
 | `content_bank.json` | 275 grounded post items (see above) |
 | `proverbs-sources.md` | Where the 175 proverbs were extracted from, and how to grow the bank |
-| `assets/logo.jpg` | Kalanne logo (copy of the brand asset, used by the posters) |
+| `assets/logo.png` | Kalanne logo, transparent background (used by the posters; made from logo.jpg) |
+| `assets/logo.jpg` | Kalanne logo, original white-background copy (fallback) |
 | `poster.py` | PIL poster generator (1200×1200; kalanne gold/cream + mindset paper styles) |
 | `post.py` | Daily poster: picks items, renders posters, posts to all 3 destinations |
 | `requirements.txt` | `Pillow`, `requests` (only free/open libraries) |
@@ -349,10 +350,11 @@ size (200 px) for short quotes, smaller (160/120 px) for longer ones,
 and dropped entirely when the quote is long, so the quote never
 shrinks below 56 pt and the logo never clips. **No "Kalanne by Le"
 text on the poster** — the logo alone is the brand. The logo ships in
-the repo at `assets/logo.jpg` (a copy of the brand asset); if that
-file is missing, `poster.py` falls back to `../redesign/logo.jpg`
-(the workspace layout) and renders without a logo rather than
-printing brand text. Pass `--logo <path>` to point elsewhere.
+the repo at `assets/logo.png` (transparent background; made from
+`assets/logo.jpg`, which stays as the fallback); if both are missing,
+`poster.py` falls back to `../redesign/logo.jpg` (the workspace layout)
+and renders without a logo rather than printing brand text. Pass
+`--logo <path>` to point elsewhere.
 `post.py` passes the element and cover automatically
 (`element_for` / `cover_for`); `poster.py` also accepts
 `--element earth|water|fire|air` and `--cover <path|slug>` directly.
@@ -366,6 +368,18 @@ never shrinks below 56 pt. The logo's white background blends into the
 white card, so the white-box artifact is gone (the logo file is
 untouched). Non-book items (tools, newsletter, library, digest, poll,
 element) get the same card with logo + website and no cover.
+
+**v2.2 (2026-11-29, NHAT: no white card — one background only):** the
+white footer card is REMOVED entirely. The strip (cover left,
+`kalannestudio.com` centred, logo right) sits directly on the cream
+background `#f7f1e6` — a single background, no second colour anywhere;
+the cover keeps a thin gold outline (tested with and without — the
+outline wins, it is what separates the cover from the cream). The
+white box is fixed properly: `assets/logo.png` is a
+transparent-background logo (min-channel alpha + un-multiply + 1 px
+alpha erosion; both logo sources were byte-identical), pasted with its
+alpha mask on both styles; `logo.jpg` stays untouched as the fallback.
+Same 4 quotes as v2.1, for direct comparison.
 
 Two styles:
 
@@ -384,6 +398,7 @@ Two styles:
 python3 poster.py --samples                       # 7 sample posters (v1)
 python3 poster.py --v2-samples                    # 4 v2 samples (8–11)
 python3 poster.py --v21-samples                   # 4 v2.1 samples (12–15)
+python3 poster.py --v22-samples                   # 4 v2.2 samples (16–19)
 python3 poster.py --text "Some books find you." --out posters/x.jpg
 python3 poster.py --text "Fire tests gold. Hardship tests strength." \
     --attribution "Vietnamese proverb" \
@@ -417,6 +432,10 @@ kalanne v2.1, long verified Epictetus quote (k158, 102 chars), Air
 spine, cover + logo strip; 14 mindset v2.1, Vietnamese proverb, Fire
 spine, cover + logo strip; 15 kalanne v2.1, short Quietly Rich
 proverb, Earth spine, cover + logo strip.
+
+The 4 v2.2 samples (`--v22-samples`): same 4 quotes as v2.1, no white
+card — 16 No You Keep, Fire spine; 17 Epictetus k158, Air spine; 18
+mindset proverb, Fire spine; 19 Quietly Rich, Earth spine.
 
 ## Troubleshooting
 
