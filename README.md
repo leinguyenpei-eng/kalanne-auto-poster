@@ -357,6 +357,16 @@ printing brand text. Pass `--logo <path>` to point elsewhere.
 (`element_for` / `cover_for`); `poster.py` also accepts
 `--element earth|water|fire|air` and `--cover <path|slug>` directly.
 
+**v2.1 (2026-11-29, NHAT's wish):** the cover is now ALWAYS on the
+poster — the v2 rule that dropped it for long quotes is reversed. A
+white footer card at the bottom holds the real book cover on the left,
+`kalannestudio.com` centred, and the Kalanne logo on the right (swap
+with `--strip cover-right`); the quote block sits above the card and
+never shrinks below 56 pt. The logo's white background blends into the
+white card, so the white-box artifact is gone (the logo file is
+untouched). Non-book items (tools, newsletter, library, digest, poll,
+element) get the same card with logo + website and no cover.
+
 Two styles:
 
 - **kalanne** (default) — cream background `#f7f1e6`, gold borders,
@@ -373,6 +383,7 @@ Two styles:
 ```bash
 python3 poster.py --samples                       # 7 sample posters (v1)
 python3 poster.py --v2-samples                    # 4 v2 samples (8–11)
+python3 poster.py --v21-samples                   # 4 v2.1 samples (12–15)
 python3 poster.py --text "Some books find you." --out posters/x.jpg
 python3 poster.py --text "Fire tests gold. Hardship tests strength." \
     --attribution "Vietnamese proverb" \
@@ -399,6 +410,13 @@ spine (The No You Keep); 9 kalanne v2, long verified Epictetus quote
 (k158, 102 chars), Air spine, spine-only; 10 mindset v2, Vietnamese
 proverb, Fire spine, tighter highlight + crisper underline; 11 same
 quote as 8 with the real The No You Keep cover on top (Fire spine).
+
+The 4 v2.1 samples (`--v21-samples`): 12 kalanne v2.1, NHAT's
+favourite No You Keep quote, cover + logo strip (Fire spine); 13
+kalanne v2.1, long verified Epictetus quote (k158, 102 chars), Air
+spine, cover + logo strip; 14 mindset v2.1, Vietnamese proverb, Fire
+spine, cover + logo strip; 15 kalanne v2.1, short Quietly Rich
+proverb, Earth spine, cover + logo strip.
 
 ## Troubleshooting
 

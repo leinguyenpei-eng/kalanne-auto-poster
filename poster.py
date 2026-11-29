@@ -34,10 +34,25 @@ does not stop the scroll"):
   * Optional real book-cover thumbnail above the quote (--cover), using
     the verified covers from kalannestudio.com/covers/<slug>.webp.
 
+v2.1 design (2026-11-29, NHAT's wish after seeing v2 — cover + logo on
+EVERY poster):
+  * Bottom strip: a white footer card at the bottom of the poster holds
+    the real book cover on one side and the Kalanne logo on the other,
+    with kalannestudio.com centred between them. The cover is ALWAYS
+    present for book items (170 px tall); the quote never shrinks below
+    56 pt to make room — the strip is fixed and the quote block lives
+    above it.
+  * The logo's white background blends into the white card, so the
+    white-box artifact is gone (the logo file itself is untouched).
+  * Same system for both styles. Non-book items (tools, newsletter,
+    library, digest, poll, element) get the card with logo + website
+    and no cover.
+
 Usage:
     python poster.py --text "Some books find you." --out posters/sample-1.jpg
     python poster.py --samples            # generate the 7 built-in samples
     python poster.py --v2-samples         # generate the v2 samples 8-11
+    python poster.py --v21-samples        # generate the v2.1 samples 12-15
     python poster.py --text "..." --attribution "Vietnamese proverb" \
         --book-title "The Resilience Equation" --out out.jpg
 
@@ -330,21 +345,41 @@ def load_cover(cover_path: str | None, width: int):
     return raw.resize((width, int(raw.height * scale)), Image.LANCZOS)
 
 
+def load_cover_h(cover_path: str | None, height: int):
+    """Load a real book cover, scaled to `height` (aspect kept)."""
+    if not cover_path or not os.path.exists(cover_path):
+        return None
+    try:
+        raw = Image.open(cover_path).convert("RGB")
+    except OSError:
+        return None
+    scale = height / raw.height
+    return raw.resize((int(raw.width * scale), height), Image.LANCZOS)
+
+
 def make_poster(quote: str, out_path: str, attribution: str | None = None,
                 book_title: str | None = None, logo_path: str | None = None,
                 subline: str | None = None, style: str = "kalanne",
                 highlight: str | None = None,
                 underline: str | None = None,
                 element: str | None = None, cover_path: str | None = None,
-                band: str = "left") -> str:
+                band: str = "left", strip: str = "cover-left") -> str:
     """Render one poster and save it. Returns the output path.
 
-    v2 layout (top to bottom, ONE vertically centred group): optional
-    cover thumbnail -> quote (hero, bold serif) -> attribution
+    v2.1 layout (top to bottom): quote (hero, bold serif) -> attribution
     ("— author" or "— Vietnamese proverb", only when given) ->
     "(Book Title)" in small caps with letter-spacing -> gold rule ->
-    kalannestudio.com -> Kalanne logo. No brand text anywhere.
-    `subline` is a backwards-compatible alias for `book_title`.
+    BOTTOM STRIP: a white footer card holding the real book cover on
+    one side, kalannestudio.com centred, and the Kalanne logo on the
+    other side. `strip="cover-left"` (default) puts the cover left and
+    the logo right; `"cover-right"` swaps them. No brand text anywhere
+    else. `subline` is a backwards-compatible alias for `book_title`.
+
+    The cover is ALWAYS present for book items (170 px tall in the
+    strip) — long quotes keep their size (never below 56 pt) because
+    the strip is fixed and the quote block lives above it. Non-book
+    items (tools / newsletter / library / digest / poll / element) get
+    the card with logo + website and no cover.
 
     A thin element spine runs down the left edge (or across the top with
     band="top"), coloured by the book's element; library/community items
@@ -355,7 +390,7 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
       mindset — Mindset Reading look: cream paper background, black bold
         serif quote, yellow highlight behind `highlight` phrase (tight to
         the glyphs), red underline under each word in `underline`
-        (comma-separated), kalannestudio.com in small grey as the footer.
+        (comma-separated), kalannestudio.com in the strip card.
     """
     if book_title is None and subline is not None:
         book_title = subline
@@ -396,10 +431,26 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
     else:
         cx = SIZE // 2
 
-    # ---- measure every block first, then centre the whole group ----
-    # Logo (bigger in v2: max 560 x 260).
-    logo = load_logo(logo_path, max_w=560, max_h=260)
-    logo_h = logo.height if logo is not None else 0
+    # ---- v2.1 bottom strip: a white footer card holding the book cover
+    # on one side and the Kalanne logo on the other, with
+    # kalannestudio.com centred between them. The cover is ALWAYS
+    # present for book items (170 px tall); the logo's white background
+    # blends into the white card, so the white-box artifact is gone
+    # (the logo file itself is untouched). ----
+    CARD_X0, CARD_X1 = 100, 1100
+    CARD_H = 200
+    CARD_Y1 = SIZE - 60
+    CARD_Y0 = CARD_Y1 - CARD_H
+    COVER_H = 170
+    LOGO_MAX_H = 150
+
+    # Cover first (height-based): always 170 px tall when present.
+    cover = load_cover_h(cover_path, COVER_H) if cover_path else None
+    cover_w = cover.width if cover is not None else 0
+
+    # Logo sized to fit the strip (never cropped, never altered).
+    logo = load_logo(logo_path, max_w=430, max_h=LOGO_MAX_H)
+    logo_w = logo.width if logo is not None else 0
 
     # Attribution line ("— author" / "— Vietnamese proverb").
     attr_font = load_font(34, italic=True)
@@ -418,19 +469,14 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
                                   book_tracking, max_width=860)
     book_h = len(book_lines) * int(36 * 1.5) if book_lines else 0
 
-    # Website footer line.
+    # Website line (drawn centred in the strip card).
     foot_font = load_font(30) if mindset else load_font(38, bold=True)
-    foot_fill = WATERMARK_GREY if mindset else BROWN
-    foot_h = int(38 * 1.4) if not mindset else int(30 * 1.4)
 
-    # Fixed gaps inside the group (GAP_COVER_QUOTE is re-decided after
-    # the cover-size decision below: 30 with a cover, 0 without).
-    GAP_COVER_QUOTE = 30
+    # Fixed gaps inside the quote block (the website line and the logo
+    # now live in the strip, so the block ends with the gold rule).
     GAP_QUOTE_ATTR = 40
     GAP_ATTR_BOOK = 30
     GAP_BOOK_RULE = 36
-    GAP_RULE_FOOT = 32
-    GAP_FOOT_LOGO = 30
     RULE_H = 4
 
     footer_h = 0
@@ -438,55 +484,32 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
         footer_h += GAP_QUOTE_ATTR + attr_h
     if book_lines:
         footer_h += (GAP_ATTR_BOOK if attr_lines else GAP_QUOTE_ATTR) + book_h
-    footer_h += (GAP_BOOK_RULE + RULE_H + GAP_RULE_FOOT + foot_h
-                 + GAP_FOOT_LOGO + logo_h)
+    footer_h += GAP_BOOK_RULE + RULE_H
 
-    # The cover is a bonus anchor, never at the quote's expense: try it
-    # large first (200 px), then smaller (160, 120), and keep the first
-    # size that still leaves the quote at 56 pt or larger. A long quote
-    # (e.g. Epictetus k158) gets no cover at all and renders spine-only
-    # instead of shrinking the hero text or clipping the logo.
-    quote_top_limit = 88
-    quote_bottom_limit = 1120 - footer_h
-    cover = None
-    cover_h = 0
-    if cover_path:
-        for width in (200, 160, 120):
-            cand = load_cover(cover_path, width=width)
-            if cand is None:
-                break
-            max_h_with_cover = (quote_bottom_limit - quote_top_limit
-                                - cand.height - GAP_COVER_QUOTE)
-            _, font_try = fit_quote(draw, quote, max_width=860,
-                                    max_height=max_h_with_cover, bold=True)
-            if font_try.size >= 56:
-                cover, cover_h = cand, cand.height
-                break
-    GAP_COVER_QUOTE = 30 if cover is not None else 0
-    quote_max_h = max(120, quote_bottom_limit - quote_top_limit
-                      - cover_h - GAP_COVER_QUOTE)
+    # The quote block lives above the strip: top 88, bottom 36 px above
+    # the card. The cover is always in the strip, so the quote keeps its
+    # full height — long quotes stay at 56 pt or larger.
+    block_top = 88
+    block_bottom = CARD_Y0 - 36
+    quote_max_h = max(120, block_bottom - block_top - footer_h)
     lines, font = fit_quote(draw, quote, max_width=860,
                             max_height=quote_max_h, bold=True)
     line_height = int(font.size * 1.42)
     quote_h = len(lines) * line_height
 
-    total_h = (cover_h + GAP_COVER_QUOTE + quote_h + footer_h)
-    # Safety net: shrink the quote (never below 40 pt) until the whole
-    # group fits the frame — no clipped logo, ever.
-    while total_h > 1032 and font.size > 40:
+    total_h = quote_h + footer_h
+    # Safety net: shrink the quote (never below 56 pt) until the block
+    # fits its area — the strip below is fixed and never moves.
+    while total_h > (block_bottom - block_top) and font.size > 56:
         size = font.size - 2
         font = load_font(size, bold=True)
         lines = wrap_text(draw, quote, font, max_width=860)
         line_height = int(size * 1.42)
         quote_h = len(lines) * line_height
-        total_h = cover_h + GAP_COVER_QUOTE + quote_h + footer_h
-    y = max(quote_top_limit, (SIZE - total_h) // 2)
+        total_h = quote_h + footer_h
+    y = block_top + max(0, (block_bottom - block_top - total_h) // 2)
 
     # ---- draw, top to bottom ----
-    if cover is not None:
-        img.paste(cover, (cx - cover.width // 2, y))
-        y += cover_h + GAP_COVER_QUOTE
-
     quote_y = y
     underline_words = {_norm_word(w) for w in (underline or "").split(",")
                        if _norm_word(w)}
@@ -542,17 +565,41 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
                          BROWN_DARK)
             y += int(36 * 1.5)
 
-    # Gold rule, then website, then logo.
+    # Gold rule closes the quote block.
     y += GAP_BOOK_RULE
     rule_w = 200
     draw.line([(cx - rule_w // 2, y), (cx + rule_w // 2, y)],
               fill=TERRACOTTA if not mindset else (90, 80, 60), width=4)
-    y += RULE_H + GAP_RULE_FOOT
-    draw.text((cx, y), "kalannestudio.com", font=foot_font, fill=foot_fill,
-              anchor="ma")
-    y += foot_h + GAP_FOOT_LOGO
+
+    # ---- bottom strip: white footer card ----
+    # The logo's white background blends into the card, so the white
+    # box is gone; the cover gets a thin gold outline so it sits crisp
+    # on the white card. No-cover items keep the same card with the
+    # website centred and the logo on the right.
+    draw.rounded_rectangle([CARD_X0, CARD_Y0, CARD_X1, CARD_Y1],
+                           radius=18, fill=(255, 255, 255),
+                           outline=border_col, width=2)
+    card_cy = CARD_Y0 + CARD_H // 2
+    if strip == "cover-right":
+        cover_x = CARD_X1 - 22 - cover_w
+        logo_x = CARD_X0 + 22
+    else:  # "cover-left" (default): cover left, logo right
+        cover_x = CARD_X0 + 22
+        logo_x = CARD_X1 - 22 - logo_w
+    if cover is not None:
+        cover_y = CARD_Y0 + (CARD_H - cover.height) // 2
+        img.paste(cover, (cover_x, cover_y))
+        draw.rectangle([cover_x, cover_y,
+                        cover_x + cover.width - 1,
+                        cover_y + cover.height - 1],
+                       outline=GOLD_DARK, width=2)
+    # Website centred in the card.
+    web_fill = BROWN if not mindset else (110, 100, 85)
+    draw.text((600, card_cy), "kalannestudio.com", font=foot_font,
+              fill=web_fill, anchor="ma")
     if logo is not None:
-        img.paste(logo, (cx - logo.width // 2, y))
+        logo_y = CARD_Y0 + (CARD_H - logo.height) // 2
+        img.paste(logo, (logo_x, logo_y))
 
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     img.save(out_path, "JPEG", quality=92)
@@ -604,6 +651,29 @@ SAMPLES_V2 = [
      "kalanne", None, None, "the-no-you-keep.webp"),
 ]
 
+# v2.1 samples (2026-11-29, NHAT: cover + logo on EVERY poster):
+# 12 kalanne v2.1, NHAT's favourite No You Keep quote, cover + logo strip.
+# 13 kalanne v2.1, long verified quote (Epictetus k158, 102 chars), Air,
+#    cover + logo strip, quote still >= 56 pt.
+# 14 mindset v2.1, Vietnamese proverb, Fire spine, cover + logo strip.
+# 15 kalanne v2.1, short proverb quote, Quietly Rich, Earth spine.
+SAMPLES_V21 = [
+    ("A clear no today saves a hundred resentful yeses tomorrow.",
+     None, "The No You Keep", "sample-12.jpg",
+     "kalanne", None, None, "the-no-you-keep.webp"),
+    ("Men are disturbed, not by things, but by the principles and notions "
+     "which they form concerning things.",
+     "Epictetus, Enchiridion 5", "Think Like a Stoic, Live Like One",
+     "sample-13.jpg", "kalanne", None, None, "think-like-a-stoic.webp"),
+    ("Fire tests gold. Hardship tests strength.",
+     "Vietnamese proverb", "The Resilience Equation", "sample-14.jpg",
+     "mindset", "Hardship tests strength", "gold",
+     "the-resilience-equation.webp"),
+    ("Knowing enough is being rich.",
+     "Vietnamese proverb", "Quietly Rich", "sample-15.jpg",
+     "kalanne", None, None, "quietly-rich.webp"),
+]
+
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Kalanne branded poster generator")
@@ -636,6 +706,10 @@ def main(argv: list[str] | None = None) -> int:
                         choices=["left", "top", "none"],
                         help="Element spine position: left edge, top edge, "
                              "or none")
+    parser.add_argument("--strip", default="cover-left",
+                        choices=["cover-left", "cover-right"],
+                        help="Bottom strip arrangement: cover left + logo "
+                             "right (default), or cover right + logo left")
     parser.add_argument("--out", default=None, help="Output JPEG path")
     parser.add_argument("--logo", default=None,
                         help="Logo image path (default: assets/logo.jpg)")
@@ -643,10 +717,29 @@ def main(argv: list[str] | None = None) -> int:
                         help="Generate the 7 built-in sample posters into posters/")
     parser.add_argument("--v2-samples", action="store_true",
                         help="Generate the v2 sample posters 8-11 into posters/")
+    parser.add_argument("--v21-samples", action="store_true",
+                        help="Generate the v2.1 sample posters 12-15 into posters/")
     args = parser.parse_args(argv)
 
     base = os.path.dirname(os.path.abspath(__file__))
     logo = args.logo or default_logo_path()
+
+    if args.v21_samples:
+        out_dir = os.path.join(base, "posters")
+        covers_dir = os.path.join(base, "assets", "covers")
+        for quote, attribution, book_title, name, style, hl, ul, cover in SAMPLES_V21:
+            cover_path = None
+            if cover:
+                cand = (cover if os.path.sep in cover else
+                        os.path.join(covers_dir, cover))
+                cover_path = cand if os.path.exists(cand) else None
+            path = make_poster(quote, os.path.join(out_dir, name),
+                               attribution=attribution, book_title=book_title,
+                               logo_path=logo, style=style,
+                               highlight=hl, underline=ul,
+                               cover_path=cover_path)
+            print(f"wrote {path}")
+        return 0
 
     if args.v2_samples:
         out_dir = os.path.join(base, "posters")
@@ -690,7 +783,7 @@ def main(argv: list[str] | None = None) -> int:
                        logo_path=logo, style=args.style,
                        highlight=args.highlight, underline=args.underline,
                        element=args.element, cover_path=cover_path,
-                       band=args.band)
+                       band=args.band, strip=args.strip)
     print(f"wrote {path}")
     return 0
 
