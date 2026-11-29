@@ -1,1 +1,12 @@
-{"last_run":null,"posted":[]}
+{
+  "last_run": "2026-11-29T02:17:39",
+  "posted": [
+    {
+      "id": "k001",
+      "date": "2026-11-29",
+      "destinations": [
+        "telegram"
+      ]
+    }
+  ]
+}
