@@ -98,6 +98,41 @@ pass after seeing the live Telegram channel, @kalannestudio):
     brand asset and stay untouched). Cream / chocolate brown /
     champagne gold carry the look — old money, not orange.
 
+v2.5 design (2026-12-01, ChatGPT review of v2.4 — scores 7–8.5/10,
+"NEEDS REFINEMENT: consistent templates -> consistent brand identity"):
+  * POSTER-SPECIFIC MUTED LOGO. The logo ARTWORK itself still carried
+    saturated orange / yellow-orange accents that clashed with the
+    muted palette. load_logo() now remaps the logo's colours IN MEMORY
+    for posters only (assets/logo.jpg is never modified and the
+    original brand logo is untouched): the crescent stays Deep
+    Chocolate Brown, the K/flame's saturated orange-red becomes Muted
+    Clay, the yellow leaf becomes Muted Champagne Gold, the script
+    stays brown. The remap works in HSV space on the RGB channels; the
+    alpha from the v2.4 pipeline is untouched, so the white box stays
+    dead (verified: bright saturated-orange pixels in the logo go to
+    ~0, corner alpha stays 0).
+  * LAYOUT REFINEMENT. The left spine slims 26 -> 17 px and its
+    colours soften; the website line drops 40 -> 35 pt; the footer
+    strip grows 230 -> 255 px and the cover 190 -> 215 px so books
+    read as objects, not thumbnails; and the quote group is centred
+    with a slight downward bias in the space above the strip, closing
+    the dead gap the review flagged under the quote block.
+  * THREE EDITORIAL FAMILIES, ONE SYSTEM (the `layout` parameter,
+    auto-derived when not passed):
+      - "library"  (LIBRARY EDITORIAL): no-cover / non-book items.
+        The champagne diamond ornament plus a very subtle large serif
+        "K" monogram watermark behind the quote block.
+      - "spotlight" (BOOK SPOTLIGHT): book items with a cover. The
+        larger cover gets a soft shadow and a double champagne frame —
+        the book is the hero object of the strip.
+      - "quote"    (LITERARY QUOTE): items with an attribution
+        (proverb / verified quote). More generous quote leading
+        (1.42 -> 1.55) and wider gaps around the attribution, so the
+        quote breathes and the attribution sits elegantly under it.
+    Auto-derivation order: attribution -> "quote", cover -> "spotlight",
+    otherwise -> "library". All three share the same border, spine,
+    strip, muted logo and palette — one Kalanne system.
+
 Usage:
     python poster.py --text "Some books find you." --out posters/sample-1.jpg
     python poster.py --samples            # generate the 7 built-in samples
@@ -106,6 +141,7 @@ Usage:
     python poster.py --v22-samples        # generate the v2.2 samples 16-19
     python poster.py --v23-samples        # generate the v2.3 samples 20-23
     python poster.py --v24-samples        # generate the v2.4 samples 24-27
+    python poster.py --v25-samples        # generate the v2.5 samples 28-31
     python poster.py --text "..." --attribution "Vietnamese proverb" \
         --book-title "The Resilience Equation" --out out.jpg
 
@@ -115,6 +151,7 @@ Only dependency: Pillow. No network access needed.
 from __future__ import annotations
 
 import argparse
+import colorsys
 import glob
 import os
 import sys
@@ -145,12 +182,18 @@ WATERMARK_GREY = (140, 130, 115)
 # Four Elements spine colours. v2.4 muted them toward the Luxury Old
 # Money palette: Earth = warm brown, Water = desaturated sage-teal,
 # Fire = muted clay (no longer bright terracotta), Air = warm grey.
+# v2.5 softens them a touch further (the spine also slims to 17 px).
 ELEMENT_COLORS = {
-    "earth": (116, 82, 52),
-    "water": (72, 106, 104),
-    "fire": (168, 102, 74),
-    "air": (108, 116, 118),
+    "earth": (124, 92, 62),
+    "water": (84, 114, 112),
+    "fire": (174, 112, 86),
+    "air": (118, 124, 124),
 }
+
+# v2.5 poster-logo remap targets (see _mute_logo_colours): the muted
+# twins of the logo artwork's two saturated accents.
+MUTED_CLAY = (168, 102, 74)
+MUTED_CHAMPAGNE = (198, 164, 105)
 
 BOOK_ELEMENTS = {
     "Metabolic Sabotage": "earth",
@@ -250,16 +293,18 @@ def wrap_text(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont
 
 
 def fit_quote(draw: ImageDraw.ImageDraw, text: str, max_width: int,
-              max_height: int, bold: bool = True) -> tuple[list[str], ImageFont.FreeTypeFont]:
+              max_height: int, bold: bool = True,
+              lh: float = 1.42) -> tuple[list[str], ImageFont.FreeTypeFont]:
     """Pick the largest serif size (118 -> 40) whose wrapped text fits.
 
     Short quotes get the biggest sizes, so a one-liner fills the poster
-    instead of floating in empty cream.
+    instead of floating in empty cream. `lh` is the line-height factor
+    (v2.5: the literary-quote family uses a more generous 1.55).
     """
     for size in range(118, 39, -2):
         font = load_font(size, bold=bold)
         lines = wrap_text(draw, text, font, max_width)
-        line_height = int(size * 1.42)
+        line_height = int(size * lh)
         if len(lines) * line_height <= max_height:
             return lines, font
     font = load_font(40, bold=bold)
@@ -359,6 +404,45 @@ def _logo_rgba_in_memory(rgb: Image.Image) -> Image.Image:
     return Image.merge("RGBA", (r, g, b, alpha))
 
 
+def _mute_logo_colours(logo: Image.Image) -> Image.Image:
+    """Poster-specific MUTED recolour of the logo artwork (v2.5).
+
+    The original logo carries two saturated accents that clash with
+    the muted Luxury Old Money palette: an orange-red K/flame detail
+    (hue ~12 deg, e.g. RGB 240,80,32) and a yellow-orange leaf
+    (hue ~33 deg, e.g. RGB 240,160,64). For POSTERS ONLY, those hues
+    are remapped in HSV space — the flame band to Muted Clay, the leaf
+    band to Muted Champagne Gold — keeping each pixel's value (capped
+    at the target's value, so shading survives but nothing stays
+    bright). The crescent and script are chocolate browns (value too
+    low to enter either band) and pass through untouched, as does the
+    alpha channel: the white box stays dead. assets/logo.jpg is never
+    modified and the original brand logo is never replaced — this
+    treatment exists only in the rendered poster, in memory.
+    """
+    clay_h, clay_s, clay_v = colorsys.rgb_to_hsv(
+        *(c / 255 for c in MUTED_CLAY))
+    champ_h, champ_s, champ_v = colorsys.rgb_to_hsv(
+        *(c / 255 for c in MUTED_CHAMPAGNE))
+    out = []
+    for r, g, b, a in logo.getdata():
+        if a:
+            h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+            hd = h * 360
+            if (hd <= 20 or hd >= 345) and s > 0.45 and v > 0.5:
+                # Saturated orange-red (flame / K detail) -> muted clay.
+                r, g, b = (int(c * 255) for c in colorsys.hsv_to_rgb(
+                    clay_h, min(s, clay_s), min(v, clay_v + 0.05)))
+            elif 20 < hd <= 50 and s > 0.45 and v > 0.65:
+                # Bright yellow-orange (leaf) -> muted champagne gold.
+                r, g, b = (int(c * 255) for c in colorsys.hsv_to_rgb(
+                    champ_h, min(s, champ_s), min(v, champ_v + 0.04)))
+        out.append((r, g, b, a))
+    muted = Image.new("RGBA", logo.size)
+    muted.putdata(out)
+    return muted
+
+
 def derive_transparent_logo() -> str | None:
     """DEPRECATED (kept for backwards compatibility): v2.2 wrote a
     transparent assets/logo.png to disk at runtime. v2.4 derives the
@@ -390,8 +474,11 @@ def load_logo(logo_path: str | None, max_w: int, max_h: int):
     with real alpha is used as-is; a white-background JPG gets its
     alpha derived in memory (_logo_rgba_in_memory). There is no RGB
     return path — the white-box logo of the early channel posts came
-    from exactly that fallback, and it is gone. The logo's artwork
-    itself is never recoloured or cropped beyond its margins."""
+    from exactly that fallback, and it is gone.
+    v2.5: the returned logo's colours are muted for posters
+    (_mute_logo_colours — flame -> clay, leaf -> champagne; browns and
+    alpha untouched). The source file itself is never recoloured or
+    cropped beyond its margins."""
     if not logo_path or not os.path.exists(logo_path):
         return None
     try:
@@ -428,7 +515,9 @@ def load_logo(logo_path: str | None, max_w: int, max_h: int):
         logo = _logo_rgba_in_memory(logo.convert("RGB"))
     scale = min(max_w / logo.width, max_h / logo.height)
     new_w, new_h = int(logo.width * scale), int(logo.height * scale)
-    return logo.resize((new_w, new_h), Image.LANCZOS)
+    logo = logo.resize((new_w, new_h), Image.LANCZOS)
+    # v2.5: poster-specific muted recolour (alpha untouched).
+    return _mute_logo_colours(logo)
 
 
 def load_cover(cover_path: str | None, width: int):
@@ -461,22 +550,33 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
                 highlight: str | None = None,
                 underline: str | None = None,
                 element: str | None = None, cover_path: str | None = None,
-                band: str = "left", strip: str = "cover-left") -> str:
+                band: str = "left", strip: str = "cover-left",
+                layout: str | None = None) -> str:
     """Render one poster and save it. Returns the output path.
 
-    v2.4 layout (top to bottom): quote (hero, bold serif) -> attribution
+    v2.5 layout (top to bottom): quote (hero, bold serif) -> attribution
     ("— author" or "— Vietnamese proverb", only when given) ->
     "(Book Title)" in small caps with letter-spacing -> muted-clay rule ->
-    BOTTOM STRIP (230 px, directly on the cream background, no card, no
+    BOTTOM STRIP (255 px, directly on the cream background, no card, no
     second background colour): the real book cover on one side (or a
     champagne diamond ornament for non-book items), kalannestudio.com
     letter-spaced and centred in the free zone, and the Kalanne logo —
-    always RGBA, always pasted with its alpha mask — on the other side.
+    always RGBA, always pasted with its alpha mask, its saturated
+    accents muted in memory — on the other side.
     `strip="cover-left"` (default) puts the cover left and the logo
     right; `"cover-right"` swaps them. No brand text anywhere else.
     `subline` is a backwards-compatible alias for `book_title`.
 
-    The cover is ALWAYS present for book items (190 px tall in the
+    Editorial families (v2.5, `layout`): "library" (no cover: diamond
+    ornament + faint serif "K" monogram watermark behind the quote),
+    "spotlight" (book cover: larger 215 px cover with a soft shadow
+    and double champagne frame), "quote" (attribution present: more
+    generous 1.55 leading and wider attribution gaps). When `layout`
+    is None it is auto-derived — attribution -> "quote", cover ->
+    "spotlight", otherwise "library". One system across all three:
+    same border, 17 px softened spine, strip and muted logo.
+
+    The cover is ALWAYS present for book items (215 px tall in the
     strip) — long quotes keep their size (never below 56 pt) because
     the strip is fixed and the quote block lives above it. Non-book
     items (tools / newsletter / library / digest / poll / element) get
@@ -484,7 +584,7 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
     The logo is always RGBA (alpha derived in memory for JPG sources)
     and pasted with its alpha mask, so there is no white box.
 
-    A thin element spine runs down the left edge (or across the top with
+    A slim element spine runs down the left edge (or across the top with
     band="top"), coloured by the book's element; library/community items
     get a gold spine. `element` is derived from `book_title` when omitted.
 
@@ -509,6 +609,8 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
     draw = ImageDraw.Draw(img)
 
     spine = ELEMENT_COLORS.get(element, GOLD_DARK) if element else GOLD_DARK
+    # v2.5: soften the spine colour ~12% toward the background.
+    spine = tuple(int(c + (b - c) * 0.12) for c, b in zip(spine, bg))
     border_col = (90, 80, 60) if mindset else GOLD_DARK
 
     if mindset:
@@ -526,11 +628,12 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
 
     # Element spine (the v2 anchor). Left: a vertical bar inside the
     # border; top: a horizontal bar under the top border.
+    # v2.5: the spine slims 26 -> 17 px (ChatGPT review: lighter anchor).
     if band == "left":
-        draw.rounded_rectangle([48, 48, 74, SIZE - 48], radius=13, fill=spine)
+        draw.rounded_rectangle([48, 48, 65, SIZE - 48], radius=8, fill=spine)
         cx = 612  # optical centre of the space right of the spine
     elif band == "top":
-        draw.rounded_rectangle([48, 48, SIZE - 48, 74], radius=13, fill=spine)
+        draw.rounded_rectangle([48, 48, SIZE - 48, 65], radius=8, fill=spine)
         cx = SIZE // 2
     else:
         cx = SIZE // 2
@@ -538,19 +641,30 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
     # ---- v2.2 bottom strip: NO card. The book cover, the website
     # line and the Kalanne logo sit directly on the cream background —
     # one single background, no second colour anywhere (NHAT 2026-11-29).
-    # The cover is ALWAYS present for book items (190 px tall); the
-    # logo (always RGBA since v2.4) is pasted with its alpha mask, so
-    # the old white-box artifact is gone without any card. ----
+    # The cover is ALWAYS present for book items (215 px tall since
+    # v2.5); the logo (always RGBA since v2.4, colour-muted since
+    # v2.5) is pasted with its alpha mask, so the old white-box
+    # artifact is gone without any card. ----
     STRIP_X0, STRIP_X1 = 100, 1100
-    STRIP_H = 230
+    STRIP_H = 255
     STRIP_Y1 = SIZE - 50
     STRIP_Y0 = STRIP_Y1 - STRIP_H
-    COVER_H = 190
-    LOGO_MAX_H = 180
+    COVER_H = 215
+    LOGO_MAX_H = 190
 
-    # Cover first (height-based): always 190 px tall when present.
+    # Cover first (height-based): always 215 px tall when present.
     cover = load_cover_h(cover_path, COVER_H) if cover_path else None
     cover_w = cover.width if cover is not None else 0
+
+    # v2.5 editorial family: explicit `layout` wins; otherwise derive —
+    # attribution -> "quote", cover -> "spotlight", else "library".
+    if layout is None:
+        if attribution:
+            layout = "quote"
+        elif cover is not None:
+            layout = "spotlight"
+        else:
+            layout = "library"
 
     # Logo sized to fit the strip. v2.4: load_logo ALWAYS returns
     # RGBA (transparent background, derived in memory for JPG sources),
@@ -575,16 +689,20 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
                                   book_tracking, max_width=860)
     book_h = len(book_lines) * int(36 * 1.5) if book_lines else 0
 
-    # Website line (drawn in the strip, letter-spaced, v2.4).
-    foot_font = load_font(32) if mindset else load_font(40, bold=True)
+    # Website line (drawn in the strip, letter-spaced).
+    # v2.5: 40 -> 35 pt (ChatGPT review: the strip was shouting).
+    foot_font = load_font(28) if mindset else load_font(35, bold=True)
     foot_tracking = 2
 
     # Fixed gaps inside the quote block (the website line and the logo
     # now live in the strip, so the block ends with the gold rule).
-    GAP_QUOTE_ATTR = 40
-    GAP_ATTR_BOOK = 30
+    # v2.5: the literary-quote family breathes — wider gaps around the
+    # attribution and more generous quote leading (see lh below).
+    GAP_QUOTE_ATTR = 52 if layout == "quote" else 40
+    GAP_ATTR_BOOK = 36 if layout == "quote" else 30
     GAP_BOOK_RULE = 36
     RULE_H = 4
+    lh = 1.55 if layout == "quote" else 1.42
 
     footer_h = 0
     if attr_lines:
@@ -600,8 +718,8 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
     block_bottom = STRIP_Y0 - 36
     quote_max_h = max(120, block_bottom - block_top - footer_h)
     lines, font = fit_quote(draw, quote, max_width=860,
-                            max_height=quote_max_h, bold=True)
-    line_height = int(font.size * 1.42)
+                            max_height=quote_max_h, bold=True, lh=lh)
+    line_height = int(font.size * lh)
     quote_h = len(lines) * line_height
 
     total_h = quote_h + footer_h
@@ -611,10 +729,25 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
         size = font.size - 2
         font = load_font(size, bold=True)
         lines = wrap_text(draw, quote, font, max_width=860)
-        line_height = int(size * 1.42)
+        line_height = int(size * lh)
         quote_h = len(lines) * line_height
         total_h = quote_h + footer_h
-    y = block_top + max(0, (block_bottom - block_top - total_h) // 2)
+    # v2.5: centre with a slight downward bias (0.58 of the slack goes
+    # above the group) — v2.4's dead-even centre left a dead gap
+    # between the rule and the strip that the review flagged.
+    y = block_top + max(0, int((block_bottom - block_top - total_h) * 0.58))
+
+    if layout == "library" and not mindset:
+        # LIBRARY EDITORIAL (v2.5): a very subtle large serif "K"
+        # monogram watermark behind the quote block — the background
+        # colour blended ~7% toward deep champagne, barely visible on
+        # the cream. Drawn before the quote so the text sits on top.
+        wm_font = load_font(560, bold=True)
+        wm_fill = tuple(int(b + (g - b) * 0.07)
+                        for b, g in zip(bg, GOLD_DARK))
+        wm_cy = (block_top + block_bottom) // 2
+        draw.text((cx, wm_cy), "K", font=wm_font, fill=wm_fill,
+                  anchor="mm")
 
     # ---- draw, top to bottom ----
     quote_y = y
@@ -683,11 +816,26 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
         logo_x = STRIP_X1 - 22 - logo_w
     if cover is not None:
         cover_y = STRIP_Y0 + (STRIP_H - cover.height) // 2
+        if layout == "spotlight":
+            # BOOK SPOTLIGHT (v2.5): a soft shadow (background blended
+            # toward brown) and a double champagne frame make the
+            # larger cover read as a physical object on the cream.
+            shadow_fill = tuple(int(b + (t - b) * 0.22)
+                                for b, t in zip(bg, BROWN_DARK))
+            draw.rectangle([cover_x + 7, cover_y + 9,
+                            cover_x + cover.width - 1 + 7,
+                            cover_y + cover.height - 1 + 9],
+                           fill=shadow_fill)
         img.paste(cover, (cover_x, cover_y))
         draw.rectangle([cover_x, cover_y,
                         cover_x + cover.width - 1,
                         cover_y + cover.height - 1],
                        outline=GOLD_DARK, width=2)
+        if layout == "spotlight":
+            draw.rectangle([cover_x + 5, cover_y + 5,
+                            cover_x + cover.width - 6,
+                            cover_y + cover.height - 6],
+                           outline=GOLD, width=1)
     else:
         # v2.4: no-cover items (library / community) get a champagne
         # diamond ornament in the cover zone, so their strip balances
@@ -707,8 +855,8 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
     # Website line, v2.4: letter-spaced and centred in the FREE zone
     # between the cover/ornament and the logo, truly middle-anchored
     # on the strip centre (v2.3 used anchor "ma" at the centre, which
-    # pushed the line into the strip's lower half). At 40 pt bold it
-    # stays readable at Telegram thumbnail size.
+    # pushed the line into the strip's lower half). v2.5: 35 pt bold —
+    # quieter, still readable at Telegram thumbnail size.
     web_fill = BROWN_DARK if not mindset else (110, 100, 85)
     if strip == "cover-right":
         zone_x0 = logo_x + logo_w + 28
@@ -868,6 +1016,28 @@ SAMPLES_V24 = [
      "kalanne", None, None, "quietly-rich.webp"),
 ]
 
+# v2.5 samples (2026-12-01, ChatGPT review of v2.4 — muted logo,
+# layout refinement, three editorial families):
+# same 4 quotes as samples 12-15 / 16-19 / 20-23 / 24-27, for direct
+# comparison. Layouts auto-derive: 28 spotlight, 29 spotlight,
+# 30 quote (proverb), 31 quote (proverb).
+SAMPLES_V25 = [
+    ("A clear no today saves a hundred resentful yeses tomorrow.",
+     None, "The No You Keep", "sample-28.jpg",
+     "kalanne", None, None, "the-no-you-keep.webp"),
+    ("Men are disturbed, not by things, but by the principles and notions "
+     "which they form concerning things.",
+     "Epictetus, Enchiridion 5", "Think Like a Stoic, Live Like One",
+     "sample-29.jpg", "kalanne", None, None, "think-like-a-stoic.webp"),
+    ("Fire tests gold. Hardship tests strength.",
+     "Vietnamese proverb", "The Resilience Equation", "sample-30.jpg",
+     "mindset", "Hardship tests strength", "gold",
+     "the-resilience-equation.webp"),
+    ("Knowing enough is being rich.",
+     "Vietnamese proverb", "Quietly Rich", "sample-31.jpg",
+     "kalanne", None, None, "quietly-rich.webp"),
+]
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Kalanne branded poster generator")
     parser.add_argument("--text", help="Quote text to render on the poster")
@@ -917,10 +1087,33 @@ def main(argv: list[str] | None = None) -> int:
                         help="Generate the v2.3 sample posters 20-23 into posters/")
     parser.add_argument("--v24-samples", action="store_true",
                         help="Generate the v2.4 sample posters 24-27 into posters/")
+    parser.add_argument("--v25-samples", action="store_true",
+                        help="Generate the v2.5 sample posters 28-31 into posters/")
+    parser.add_argument("--layout", default=None,
+                        choices=["library", "spotlight", "quote"],
+                        help="Editorial family (v2.5); default: auto-derive "
+                             "from attribution / cover")
     args = parser.parse_args(argv)
 
     base = os.path.dirname(os.path.abspath(__file__))
     logo = args.logo or default_logo_path()
+
+    if args.v25_samples:
+        out_dir = os.path.join(base, "posters")
+        covers_dir = os.path.join(base, "assets", "covers")
+        for quote, attribution, book_title, name, style, hl, ul, cover in SAMPLES_V25:
+            cover_path = None
+            if cover:
+                cand = (cover if os.path.sep in cover else
+                        os.path.join(covers_dir, cover))
+                cover_path = cand if os.path.exists(cand) else None
+            path = make_poster(quote, os.path.join(out_dir, name),
+                               attribution=attribution, book_title=book_title,
+                               logo_path=logo, style=style,
+                               highlight=hl, underline=ul,
+                               cover_path=cover_path)
+            print(f"wrote {path}")
+        return 0
 
     if args.v24_samples:
         out_dir = os.path.join(base, "posters")
@@ -1032,7 +1225,7 @@ def main(argv: list[str] | None = None) -> int:
                        logo_path=logo, style=args.style,
                        highlight=args.highlight, underline=args.underline,
                        element=args.element, cover_path=cover_path,
-                       band=args.band, strip=args.strip)
+                       band=args.band, strip=args.strip, layout=args.layout)
     print(f"wrote {path}")
     return 0
 
