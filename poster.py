@@ -133,6 +133,32 @@ v2.5 design (2026-12-01, ChatGPT review of v2.4 — scores 7–8.5/10,
     otherwise -> "library". All three share the same border, spine,
     strip, muted logo and palette — one Kalanne system.
 
+v2.6 design (2026-12-01, ChatGPT approval of v2.5 at 8.5/10 —
+REFINEMENTS ONLY, no redesign):
+  * WATERMARK QUIETER. The library family's serif "K" monogram drops
+    from a 7% to a 4% blend toward deep champagne — still perceptible
+    behind the quote, no longer competing with the headline.
+  * SPOTLIGHT COVERS GROW. Cover 215 -> 235 px, strip 255 -> 275 px,
+    logo max height 190 -> 200 px, and the spotlight shadow is a touch
+    deeper (offset 9/11 px, 26% blend) — books read as objects with
+    real presence while the composition stays uncluttered.
+  * FOOTER BALANCE. Cover and logo now sit on symmetric 24 px strip
+    margins, the no-cover ornament centres where a cover's centre
+    would be, and the website line is centred on the strip centre by
+    its real glyph box — cover, website and logo share one centre
+    line and one horizontal rhythm, deliberately.
+  * GENRE ACCENT SYSTEM. The spine and the rule now take their colour
+    from GENRE_ACCENTS, a small closed map routed deterministically
+    from the book (genre_for / GENRE_BY_BOOK): library = Champagne
+    Gold, wealth = Chocolate, love & mind = Sage Teal, health = Muted
+    Clay. The teal on a love book and the clay on a health book are
+    the system speaking, not random picks. No new colours introduced.
+  * ATTRIBUTION AUDIT (content_bank.json). Every "Vietnamese proverb"
+    item was checked against its recorded source: 169 keep the label;
+    the 6 whose own source note flags a classical origin or a popular
+    modern saying (k024, k025, k066, k083, k121, k137) are relabelled
+    "Vietnamese wisdom". Quote texts are untouched.
+
 Usage:
     python poster.py --text "Some books find you." --out posters/sample-1.jpg
     python poster.py --samples            # generate the 7 built-in samples
@@ -142,6 +168,7 @@ Usage:
     python poster.py --v23-samples        # generate the v2.3 samples 20-23
     python poster.py --v24-samples        # generate the v2.4 samples 24-27
     python poster.py --v25-samples        # generate the v2.5 samples 28-31
+    python poster.py --v26-samples        # generate the v2.6 samples 32-35
     python poster.py --text "..." --attribution "Vietnamese proverb" \
         --book-title "The Resilience Equation" --out out.jpg
 
@@ -229,6 +256,74 @@ def element_for(book_title: str | None) -> str | None:
         if f"— {element.capitalize()}" in book_title:
             return element
     return BOOK_ELEMENTS.get(book_title)
+
+
+# v2.6: controlled per-genre accent system (ChatGPT's long-term
+# direction, set at the v2.5 approval). The spine and the rule under
+# the quote take their colour from the item's GENRE via this small
+# closed map — never ad hoc, and no colour outside it is introduced:
+#   library   -> Champagne Gold (deep champagne): brand / community
+#   wealth    -> Chocolate (muted gold-brown):    money, work, risk
+#   love_mind -> Sage Teal:                       love, mind, emotion
+#   health    -> Muted Clay:                      body, health, burnout
+# The genre is derived deterministically from the book title
+# (GENRE_BY_BOOK); the Four Elements series posts are brand posts and
+# take "library"; unlisted titles fall back through their element
+# (GENRE_BY_ELEMENT). ELEMENT_COLORS above is kept for reference but
+# no longer drives the spine.
+GENRE_ACCENTS = {
+    "library": GOLD_DARK,
+    "wealth": BROWN,
+    "love_mind": (84, 114, 112),
+    "health": TERRACOTTA,
+}
+
+GENRE_BY_BOOK = {
+    "Metabolic Sabotage": "health",
+    "In Sync With Yourself": "health",
+    "Burned Out and Still Standing": "health",
+    "Quietly Rich": "wealth",
+    "Hired by Friday": "wealth",
+    "The Winning Illusion": "wealth",
+    "Cracking the Baccarat Code": "wealth",
+    "The Last Thirty-Four Seconds": "wealth",
+    "When Love Becomes Chains": "love_mind",
+    "The Woman He Cannot Possess": "love_mind",
+    "The Geyser Effect": "love_mind",
+    "Borrowed Death": "love_mind",
+    "The Mindset You Inherited": "love_mind",
+    "Think Like a Stoic, Live Like One": "love_mind",
+    "The No You Keep": "love_mind",
+    "The Resilience Equation": "love_mind",
+    "The Three Non-Negotiables": "love_mind",
+    "The Time You Actually Control": "love_mind",
+}
+
+GENRE_BY_ELEMENT = {
+    "earth": "wealth",
+    "water": "love_mind",
+    "fire": "health",
+    "air": "love_mind",
+}
+
+
+def genre_for(book_title: str | None, element: str | None = None) -> str:
+    """Genre accent key for an item (v2.6 system, see GENRE_ACCENTS).
+
+    Deterministic: book title first (GENRE_BY_BOOK), then the Four
+    Elements series (brand posts -> "library"), then the element
+    fallback for unlisted titles, else "library".
+    """
+    if book_title:
+        if book_title in GENRE_BY_BOOK:
+            return GENRE_BY_BOOK[book_title]
+        if "Four Elements" in book_title:
+            return "library"
+    if element is None:
+        element = element_for(book_title)
+    if element in GENRE_BY_ELEMENT:
+        return GENRE_BY_ELEMENT[element]
+    return "library"
 
 
 SIZE = 1200  # square poster, works for Facebook + Telegram
@@ -556,37 +651,42 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
 
     v2.5 layout (top to bottom): quote (hero, bold serif) -> attribution
     ("— author" or "— Vietnamese proverb", only when given) ->
-    "(Book Title)" in small caps with letter-spacing -> muted-clay rule ->
-    BOTTOM STRIP (255 px, directly on the cream background, no card, no
-    second background colour): the real book cover on one side (or a
-    champagne diamond ornament for non-book items), kalannestudio.com
-    letter-spaced and centred in the free zone, and the Kalanne logo —
-    always RGBA, always pasted with its alpha mask, its saturated
-    accents muted in memory — on the other side.
+    "(Book Title)" in small caps with letter-spacing -> genre-accent
+    rule (v2.6; muted clay before) ->
+    BOTTOM STRIP (275 px since v2.6, directly on the cream background,
+    no card, no second background colour): the real book cover on one
+    side (or a champagne diamond ornament for non-book items),
+    kalannestudio.com letter-spaced and centred in the free zone, and
+    the Kalanne logo — always RGBA, always pasted with its alpha mask,
+    its saturated accents muted in memory — on the other side.
     `strip="cover-left"` (default) puts the cover left and the logo
     right; `"cover-right"` swaps them. No brand text anywhere else.
     `subline` is a backwards-compatible alias for `book_title`.
 
     Editorial families (v2.5, `layout`): "library" (no cover: diamond
     ornament + faint serif "K" monogram watermark behind the quote),
-    "spotlight" (book cover: larger 215 px cover with a soft shadow
-    and double champagne frame), "quote" (attribution present: more
+    "spotlight" (book cover: larger cover with a soft shadow and
+    double champagne frame), "quote" (attribution present: more
     generous 1.55 leading and wider attribution gaps). When `layout`
     is None it is auto-derived — attribution -> "quote", cover ->
     "spotlight", otherwise "library". One system across all three:
     same border, 17 px softened spine, strip and muted logo.
 
-    The cover is ALWAYS present for book items (215 px tall in the
-    strip) — long quotes keep their size (never below 56 pt) because
-    the strip is fixed and the quote block lives above it. Non-book
-    items (tools / newsletter / library / digest / poll / element) get
-    the same strip with a champagne diamond ornament in the cover zone.
-    The logo is always RGBA (alpha derived in memory for JPG sources)
-    and pasted with its alpha mask, so there is no white box.
+    The cover is ALWAYS present for book items (235 px tall in the
+    strip since v2.6) — long quotes keep their size (never below
+    56 pt) because the strip is fixed and the quote block lives above
+    it. Non-book items (tools / newsletter / library / digest / poll /
+    element) get the same strip with a champagne diamond ornament in
+    the cover zone. The logo is always RGBA (alpha derived in memory
+    for JPG sources) and pasted with its alpha mask, so there is no
+    white box.
 
-    A slim element spine runs down the left edge (or across the top with
-    band="top"), coloured by the book's element; library/community items
-    get a gold spine. `element` is derived from `book_title` when omitted.
+    A slim spine runs down the left edge (or across the top with
+    band="top"), coloured since v2.6 by the item's genre accent
+    (GENRE_ACCENTS via genre_for — library gold, wealth chocolate,
+    love & mind sage teal, health muted clay); before v2.6 it was
+    coloured directly by the book's element. `element` is derived
+    from `book_title` when omitted.
 
     Styles:
       kalanne (default) — cream/gold Kalanne look, single gold border.
@@ -608,9 +708,13 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
     img = Image.new("RGB", (SIZE, SIZE), bg)
     draw = ImageDraw.Draw(img)
 
-    spine = ELEMENT_COLORS.get(element, GOLD_DARK) if element else GOLD_DARK
+    # v2.6: the spine and the rule take the item's GENRE accent from
+    # the controlled GENRE_ACCENTS map (genre_for) — intentional and
+    # documented per genre, never ad hoc. (Pre-v2.6 the spine was
+    # coloured directly by the book's element via ELEMENT_COLORS.)
+    accent = GENRE_ACCENTS[genre_for(book_title, element)]
     # v2.5: soften the spine colour ~12% toward the background.
-    spine = tuple(int(c + (b - c) * 0.12) for c, b in zip(spine, bg))
+    spine = tuple(int(c + (b - c) * 0.12) for c, b in zip(accent, bg))
     border_col = (90, 80, 60) if mindset else GOLD_DARK
 
     if mindset:
@@ -641,18 +745,22 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
     # ---- v2.2 bottom strip: NO card. The book cover, the website
     # line and the Kalanne logo sit directly on the cream background —
     # one single background, no second colour anywhere (NHAT 2026-11-29).
-    # The cover is ALWAYS present for book items (215 px tall since
-    # v2.5); the logo (always RGBA since v2.4, colour-muted since
+    # The cover is ALWAYS present for book items (235 px tall since
+    # v2.6); the logo (always RGBA since v2.4, colour-muted since
     # v2.5) is pasted with its alpha mask, so the old white-box
     # artifact is gone without any card. ----
     STRIP_X0, STRIP_X1 = 100, 1100
-    STRIP_H = 255
+    STRIP_H = 275
     STRIP_Y1 = SIZE - 50
     STRIP_Y0 = STRIP_Y1 - STRIP_H
-    COVER_H = 215
-    LOGO_MAX_H = 190
+    COVER_H = 235
+    LOGO_MAX_H = 200
+    # v2.6: one deliberate margin on both sides of the strip — the
+    # cover's left edge and the logo's right edge mirror each other.
+    STRIP_MARGIN = 24
 
-    # Cover first (height-based): always 215 px tall when present.
+    # Cover first (height-based): always 235 px tall when present
+    # (v2.6: 215 -> 235 so Spotlight covers carry more presence).
     cover = load_cover_h(cover_path, COVER_H) if cover_path else None
     cover_w = cover.width if cover is not None else 0
 
@@ -740,10 +848,12 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
     if layout == "library" and not mindset:
         # LIBRARY EDITORIAL (v2.5): a very subtle large serif "K"
         # monogram watermark behind the quote block — the background
-        # colour blended ~7% toward deep champagne, barely visible on
+        # colour blended toward deep champagne, barely visible on
         # the cream. Drawn before the quote so the text sits on top.
+        # v2.6: the blend drops 7% -> 4% (ChatGPT: at 7% the monogram
+        # competed a little with the headline).
         wm_font = load_font(560, bold=True)
-        wm_fill = tuple(int(b + (g - b) * 0.07)
+        wm_fill = tuple(int(b + (g - b) * 0.04)
                         for b, g in zip(bg, GOLD_DARK))
         wm_cy = (block_top + block_bottom) // 2
         draw.text((cx, wm_cy), "K", font=wm_font, fill=wm_fill,
@@ -795,11 +905,13 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
                          BROWN_DARK)
             y += int(36 * 1.5)
 
-    # Gold rule closes the quote block.
+    # Genre-accent rule closes the quote block (v2.6: the rule takes
+    # the same GENRE_ACCENTS colour as the spine; before, it was
+    # always muted clay).
     y += GAP_BOOK_RULE
     rule_w = 200
     draw.line([(cx - rule_w // 2, y), (cx + rule_w // 2, y)],
-              fill=TERRACOTTA if not mindset else (90, 80, 60), width=4)
+              fill=accent if not mindset else (90, 80, 60), width=4)
 
     # ---- bottom strip, directly on the cream background (v2.2: no
     # card, no second background colour). The cover keeps a thin gold
@@ -808,23 +920,28 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
     # items keep the same strip with the website centred and the logo
     # on the right.
     strip_cy = STRIP_Y0 + STRIP_H // 2
+    # v2.6: cover and logo sit on the same STRIP_MARGIN from their
+    # strip edges, so the footer's horizontal rhythm is deliberate
+    # and mirrored in both strip arrangements.
     if strip == "cover-right":
-        cover_x = STRIP_X1 - 22 - cover_w
-        logo_x = STRIP_X0 + 22
+        cover_x = STRIP_X1 - STRIP_MARGIN - cover_w
+        logo_x = STRIP_X0 + STRIP_MARGIN
     else:  # "cover-left" (default): cover left, logo right
-        cover_x = STRIP_X0 + 22
-        logo_x = STRIP_X1 - 22 - logo_w
+        cover_x = STRIP_X0 + STRIP_MARGIN
+        logo_x = STRIP_X1 - STRIP_MARGIN - logo_w
     if cover is not None:
         cover_y = STRIP_Y0 + (STRIP_H - cover.height) // 2
         if layout == "spotlight":
             # BOOK SPOTLIGHT (v2.5): a soft shadow (background blended
             # toward brown) and a double champagne frame make the
             # larger cover read as a physical object on the cream.
-            shadow_fill = tuple(int(b + (t - b) * 0.22)
+            # v2.6: shadow a touch deeper (offset 9/11, 26% blend) to
+            # match the bigger 235 px cover's presence.
+            shadow_fill = tuple(int(b + (t - b) * 0.26)
                                 for b, t in zip(bg, BROWN_DARK))
-            draw.rectangle([cover_x + 7, cover_y + 9,
-                            cover_x + cover.width - 1 + 7,
-                            cover_y + cover.height - 1 + 9],
+            draw.rectangle([cover_x + 9, cover_y + 11,
+                            cover_x + cover.width - 1 + 9,
+                            cover_y + cover.height - 1 + 11],
                            fill=shadow_fill)
         img.paste(cover, (cover_x, cover_y))
         draw.rectangle([cover_x, cover_y,
@@ -840,9 +957,13 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
         # v2.4: no-cover items (library / community) get a champagne
         # diamond ornament in the cover zone, so their strip balances
         # exactly like a book poster's instead of sitting empty.
-        orn_cx = cover_x + 62 if strip != "cover-right" else cover_x + cover_w - 62
+        # v2.6: the ornament centres where a cover's centre would be
+        # (strip margin + half a typical 235 px cover's width), so
+        # the rhythm is identical with or without a cover.
         if strip == "cover-right":
-            orn_cx = STRIP_X1 - 22 - 62
+            orn_cx = STRIP_X1 - STRIP_MARGIN - 78
+        else:
+            orn_cx = STRIP_X0 + STRIP_MARGIN + 78
         r_out, r_in = 44, 26
         draw.polygon([(orn_cx, strip_cy - r_out), (orn_cx + r_out, strip_cy),
                       (orn_cx, strip_cy + r_out), (orn_cx - r_out, strip_cy)],
@@ -862,10 +983,17 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
         zone_x0 = logo_x + logo_w + 28
         zone_x1 = (cover_x - 28) if cover is not None else orn_cx - 58
     else:
-        zone_x0 = (cover_x + cover_w + 28) if cover is not None else STRIP_X0 + 150
+        # v2.6: the no-cover zone starts the same 58 px past the
+        # ornament centre as the cover-right zone ends before it —
+        # mirrored rhythm in both arrangements.
+        zone_x0 = (cover_x + cover_w + 28) if cover is not None else orn_cx + 58
         zone_x1 = logo_x - 28
     web_cx = (zone_x0 + zone_x1) // 2
-    web_y = strip_cy - int(foot_font.size * 0.62)
+    # v2.6: centre the website line on the strip centre by its real
+    # glyph box, so cover, website and logo share one centre line
+    # (the v2.5 ascender fraction left the line sitting a touch high).
+    _wb = draw.textbbox((0, 0), "kalannestudio.com", font=foot_font)
+    web_y = strip_cy - (_wb[1] + _wb[3]) // 2
     draw_tracked(draw, web_cx, web_y, "kalannestudio.com", foot_font,
                  foot_tracking, web_fill)
     if logo is not None:
@@ -1038,6 +1166,29 @@ SAMPLES_V25 = [
      "kalanne", None, None, "quietly-rich.webp"),
 ]
 
+# v2.6 samples (2026-12-01, ChatGPT approval of v2.5 — refinements
+# only: quieter watermark, bigger spotlight covers, balanced footer,
+# genre accent system):
+# same 4 quotes as samples 12-15 / 16-19 / 20-23 / 24-27 / 28-31, for
+# direct comparison. Layouts auto-derive: 32 spotlight, 33 spotlight,
+# 34 quote (proverb), 35 quote (proverb).
+SAMPLES_V26 = [
+    ("A clear no today saves a hundred resentful yeses tomorrow.",
+     None, "The No You Keep", "sample-32.jpg",
+     "kalanne", None, None, "the-no-you-keep.webp"),
+    ("Men are disturbed, not by things, but by the principles and notions "
+     "which they form concerning things.",
+     "Epictetus, Enchiridion 5", "Think Like a Stoic, Live Like One",
+     "sample-33.jpg", "kalanne", None, None, "think-like-a-stoic.webp"),
+    ("Fire tests gold. Hardship tests strength.",
+     "Vietnamese proverb", "The Resilience Equation", "sample-34.jpg",
+     "mindset", "Hardship tests strength", "gold",
+     "the-resilience-equation.webp"),
+    ("Knowing enough is being rich.",
+     "Vietnamese proverb", "Quietly Rich", "sample-35.jpg",
+     "kalanne", None, None, "quietly-rich.webp"),
+]
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Kalanne branded poster generator")
     parser.add_argument("--text", help="Quote text to render on the poster")
@@ -1089,6 +1240,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="Generate the v2.4 sample posters 24-27 into posters/")
     parser.add_argument("--v25-samples", action="store_true",
                         help="Generate the v2.5 sample posters 28-31 into posters/")
+    parser.add_argument("--v26-samples", action="store_true",
+                        help="Generate the v2.6 sample posters 32-35 into posters/")
     parser.add_argument("--layout", default=None,
                         choices=["library", "spotlight", "quote"],
                         help="Editorial family (v2.5); default: auto-derive "
@@ -1097,6 +1250,23 @@ def main(argv: list[str] | None = None) -> int:
 
     base = os.path.dirname(os.path.abspath(__file__))
     logo = args.logo or default_logo_path()
+
+    if args.v26_samples:
+        out_dir = os.path.join(base, "posters")
+        covers_dir = os.path.join(base, "assets", "covers")
+        for quote, attribution, book_title, name, style, hl, ul, cover in SAMPLES_V26:
+            cover_path = None
+            if cover:
+                cand = (cover if os.path.sep in cover else
+                        os.path.join(covers_dir, cover))
+                cover_path = cand if os.path.exists(cand) else None
+            path = make_poster(quote, os.path.join(out_dir, name),
+                               attribution=attribution, book_title=book_title,
+                               logo_path=logo, style=style,
+                               highlight=hl, underline=ul,
+                               cover_path=cover_path)
+            print(f"wrote {path}")
+        return 0
 
     if args.v25_samples:
         out_dir = os.path.join(base, "posters")
