@@ -64,6 +64,40 @@ v2.3 design (2026-11-29, NHAT: no yellow highlight):
     that is the whole look. The red underline stays (NHAT did not ask
     to remove it). The `highlight` parameter is accepted but ignored.
 
+v2.4 design (2026-12-01, Alexia: "chinh cho vua mat" — Luxury Old Money
+pass after seeing the live Telegram channel, @kalannestudio):
+  * LOGO WHITE BOX KILLED PROPERLY. The v2.2 fix was fragile: the
+    transparent logo was derived by WRITING assets/logo.png to disk,
+    every failure was swallowed (`except: return None`), and the code
+    then silently fell back to the white-background JPG, which
+    load_logo returned as RGB and make_poster pasted WITHOUT a mask —
+    a white rectangle on cream whenever the derivation hiccuped, and
+    the channel's first posts (rendered before v2.2 even landed) show
+    exactly that. Now the alpha is ALWAYS derived IN MEMORY from
+    whatever logo file is given (PNG alpha is used as-is; a JPG gets
+    the min-channel alpha + un-multiply treatment in memory), load_logo
+    ALWAYS returns RGBA, and the poster pastes it with its mask. There
+    is no RGB fallback path left to resurrect the white box.
+  * ROOMIER FOOTER STRIP. The strip grows 200 -> 230 px tall, the
+    cover grows 170 -> 190 px, the logo 150 -> 180 px max height, and
+    the website line is letter-spaced, truly centre-anchored in the
+    strip and centred in the free zone between cover and logo — in the
+    v2.3 code it was drawn with anchor "ma" AT the strip centre, which
+    pushed it into the strip's lower half, squeezed against the logo.
+  * NON-BOOK ITEMS ARE FULL CITIZENS. Library / community posters (no
+    cover) get a small champagne-gold diamond ornament in the cover
+    zone, so their strip balances exactly like a book poster's, and
+    they use the identical hero sizing / centred group as book items
+    (the off-system "Some books find you." on the channel was a v1
+    render — small light text, centred white-box logo — not this
+    layout at all).
+  * MUTED LUXURY PALETTE. Bright orange/terracotta is gone from the
+    poster's own elements: the rule under the quote and the Fire spine
+    are now a muted clay, Water is a desaturated sage-teal, Air a warm
+    grey, and the golds are champagne (the logo's own colours are the
+    brand asset and stay untouched). Cream / chocolate brown /
+    champagne gold carry the look — old money, not orange.
+
 Usage:
     python poster.py --text "Some books find you." --out posters/sample-1.jpg
     python poster.py --samples            # generate the 7 built-in samples
@@ -71,6 +105,7 @@ Usage:
     python poster.py --v21-samples        # generate the v2.1 samples 12-15
     python poster.py --v22-samples        # generate the v2.2 samples 16-19
     python poster.py --v23-samples        # generate the v2.3 samples 20-23
+    python poster.py --v24-samples        # generate the v2.4 samples 24-27
     python poster.py --text "..." --attribution "Vietnamese proverb" \
         --book-title "The Resilience Equation" --out out.jpg
 
@@ -87,13 +122,15 @@ import textwrap
 
 from PIL import Image, ImageDraw, ImageFont
 
-# Brand palette (Kalanne by Le)
+# Brand palette (Kalanne by Le) — v2.4: muted Luxury Old Money tones.
+# Cream / chocolate brown / champagne gold; no bright orange anywhere
+# in the poster's own elements.
 CREAM = (247, 241, 230)
 BROWN_DARK = (74, 50, 32)
 BROWN = (122, 82, 48)
-TERRACOTTA = (217, 93, 43)
-GOLD = (242, 176, 78)
-GOLD_DARK = (196, 141, 58)
+TERRACOTTA = (176, 116, 84)   # v2.4: muted clay (was bright 217, 93, 43)
+GOLD = (198, 164, 105)        # v2.4: champagne (was bright 242, 176, 78)
+GOLD_DARK = (168, 132, 74)    # v2.4: deep champagne (was 196, 141, 58)
 MUTED = (120, 102, 84)
 
 # Mindset Reading style (copied from the model channel, 2026-11-28):
@@ -102,16 +139,17 @@ MUTED = (120, 102, 84)
 # 2026-11-29, v2.3, per NHAT — bold text on cream is enough.)
 PAPER = (246, 241, 227)
 INK = (26, 26, 26)
-RED = (192, 57, 43)
+RED = (164, 74, 58)           # v2.4: softened brick (was 192, 57, 43)
 WATERMARK_GREY = (140, 130, 115)
 
-# Four Elements spine colours (v2 anchor). Earth = warm brown, Water =
-# deep teal-blue, Fire = terracotta, Air = slate grey.
+# Four Elements spine colours. v2.4 muted them toward the Luxury Old
+# Money palette: Earth = warm brown, Water = desaturated sage-teal,
+# Fire = muted clay (no longer bright terracotta), Air = warm grey.
 ELEMENT_COLORS = {
-    "earth": (122, 74, 33),
-    "water": (37, 107, 110),
-    "fire": (201, 79, 30),
-    "air": (95, 114, 133),
+    "earth": (116, 82, 52),
+    "water": (72, 106, 104),
+    "fire": (168, 102, 74),
+    "air": (108, 116, 118),
 }
 
 BOOK_ELEMENTS = {
@@ -284,50 +322,28 @@ def draw_tracked(draw: ImageDraw.ImageDraw, cx: int, y: int, text: str,
         x += int(draw.textlength(ch, font=font)) + tracking
 
 
-def derive_transparent_logo() -> str | None:
-    """Build assets/logo.png (transparent background) from logo.jpg.
+def _logo_rgba_in_memory(rgb: Image.Image) -> Image.Image:
+    """RGBA logo from an RGB (white-background) logo image, IN MEMORY.
 
-    The repo cannot carry the binary PNG through the snapshot push (UTF-8
-    files only), so the transparent logo is derived at runtime from the
-    JPG that ships in the repo — same method that produced the verified
-    local assets/logo.png (2026-11-29): trim the white margins, alpha
-    from the min RGB channel (background is pure white 255; every logo
-    colour has min <= 68), linear ramp 232->248, un-multiply to recover
-    the true colours from white-blended edge pixels, 0.8 px Gaussian
-    blur on the alpha channel only, 1 px alpha erosion to cut the JPEG
-    halo. Returns the PNG path, or None on any failure (caller then
-    falls back to the JPG, white box and all — never a crash).
+    v2.4 replacement for the v2.2 disk-writing derivation. Same proven
+    method (2026-11-29): alpha from the min RGB channel (the logo's
+    background is pure white 255; every logo colour has min <= 68),
+    linear ramp 232->248, un-multiply to recover the true colours from
+    white-blended edge pixels, 0.8 px Gaussian blur on the alpha only,
+    1 px alpha erosion to cut the JPEG halo. If the un-multiply step
+    ever fails, fall back to the plain min-channel alpha — the result
+    is STILL an RGBA image with a transparent background, never an RGB
+    white box. This function does not write anything to disk, so it
+    works identically in GitHub Actions, locally, anywhere.
     """
-    base = os.path.dirname(os.path.abspath(__file__))
-    dst = os.path.join(base, "assets", "logo.png")
-    if os.path.exists(dst):
-        return dst
-    src_path = None
-    for cand in (os.path.join(base, "assets", "logo.jpg"),
-                 os.path.join(base, "..", "redesign", "logo.jpg")):
-        if os.path.exists(cand):
-            src_path = cand
-            break
-    if not src_path:
-        return None
+    from PIL import ImageChops, ImageFilter, ImageMath
+    r, g, b = rgb.split()
+    mn = ImageChops.darker(ImageChops.darker(r, g), b)
+    lut = [255 if v <= 232 else
+           (0 if v >= 248 else int(255 * (248 - v) / 16))
+           for v in range(256)]
+    alpha = mn.point(lut)
     try:
-        from PIL import ImageChops, ImageFilter, ImageMath
-        src = Image.open(src_path).convert("RGB")
-        grey = src.convert("L")
-        bbox = grey.point(lambda p: 0 if p > 245 else 255).getbbox()
-        if not bbox:
-            return None
-        pad = 12
-        bbox = (max(0, bbox[0] - pad), max(0, bbox[1] - pad),
-                min(src.width, bbox[2] + pad),
-                min(src.height, bbox[3] + pad))
-        rgb = src.crop(bbox)
-        r, g, b = rgb.split()
-        mn = ImageChops.darker(ImageChops.darker(r, g), b)
-        lut = [255 if v <= 232 else
-               (0 if v >= 248 else int(255 * (248 - v) / 16))
-               for v in range(256)]
-        alpha = mn.point(lut)
         af = alpha.convert("F")
 
         def _unmult(band):
@@ -335,31 +351,32 @@ def derive_transparent_logo() -> str | None:
                 "convert((a - 255*(1-b/255.0))/max(b/255.0,0.004), 'L')",
                 a=band.convert("F"), b=af)
 
-        r2, g2, b2 = _unmult(r), _unmult(g), _unmult(b)
-        alpha = alpha.filter(ImageFilter.GaussianBlur(0.8))
-        alpha = alpha.filter(ImageFilter.MinFilter(3))
-        out = Image.merge("RGBA", (r2, g2, b2, alpha))
-        os.makedirs(os.path.dirname(dst), exist_ok=True)
-        out.save(dst)
-        return dst
+        r, g, b = _unmult(r), _unmult(g), _unmult(b)
     except Exception:
-        return None
+        pass  # plain alpha is enough; never fall back to a white box
+    alpha = alpha.filter(ImageFilter.GaussianBlur(0.8))
+    alpha = alpha.filter(ImageFilter.MinFilter(3))
+    return Image.merge("RGBA", (r, g, b, alpha))
+
+
+def derive_transparent_logo() -> str | None:
+    """DEPRECATED (kept for backwards compatibility): v2.2 wrote a
+    transparent assets/logo.png to disk at runtime. v2.4 derives the
+    alpha in memory instead (see _logo_rgba_in_memory / load_logo), so
+    this only reports an already-existing PNG, if any."""
+    base = os.path.dirname(os.path.abspath(__file__))
+    png = os.path.join(base, "assets", "logo.png")
+    return png if os.path.exists(png) else None
 
 
 def default_logo_path() -> str | None:
-    """Find the Kalanne logo: transparent PNG first, JPG fallback,
-    then the workspace copy. The PNG (assets/logo.png) has a real
-    transparent background; the JPGs have a white background. When the
-    PNG is absent (it cannot travel through the snapshot push), it is
-    derived at runtime from the JPG — see derive_transparent_logo()."""
+    """Find the Kalanne logo file: PNG first, then the JPG, then the
+    workspace copy. Since v2.4 the file's own format no longer decides
+    whether the poster gets a white box — load_logo() turns ANY of
+    these into an RGBA logo with a transparent background, in memory."""
     base = os.path.dirname(os.path.abspath(__file__))
-    png = os.path.join(base, "assets", "logo.png")
-    if os.path.exists(png):
-        return png
-    derived = derive_transparent_logo()
-    if derived:
-        return derived
-    for cand in (os.path.join(base, "assets", "logo.jpg"),
+    for cand in (os.path.join(base, "assets", "logo.png"),
+                 os.path.join(base, "assets", "logo.jpg"),
                  os.path.join(base, "..", "redesign", "logo.jpg")):
         if os.path.exists(cand):
             return cand
@@ -367,27 +384,30 @@ def default_logo_path() -> str | None:
 
 
 def load_logo(logo_path: str | None, max_w: int, max_h: int):
-    """Load the logo, white margins trimmed, scaled to fit max_w x max_h.
+    """Load the logo, margins trimmed, scaled to fit max_w x max_h.
 
-    Returns RGBA when the source has transparency (logo.png — pasted
-    with its alpha mask, so no white box on the cream background),
-    else RGB as before. Never cropped, never altered."""
+    v2.4: ALWAYS returns RGBA with a transparent background. A source
+    with real alpha is used as-is; a white-background JPG gets its
+    alpha derived in memory (_logo_rgba_in_memory). There is no RGB
+    return path — the white-box logo of the early channel posts came
+    from exactly that fallback, and it is gone. The logo's artwork
+    itself is never recoloured or cropped beyond its margins."""
     if not logo_path or not os.path.exists(logo_path):
         return None
     try:
         raw = Image.open(logo_path)
+        raw.load()
     except OSError:
         return None
     pad = 12
-    if raw.mode == "RGBA":
-        bbox = raw.getchannel("A").getbbox()
+    if raw.mode in ("RGBA", "LA") or (raw.mode == "P" and "transparency" in raw.info):
+        logo = raw.convert("RGBA")
+        bbox = logo.getchannel("A").getbbox()
         if bbox:
             bbox = (max(0, bbox[0] - pad), max(0, bbox[1] - pad),
-                    min(raw.width, bbox[2] + pad),
-                    min(raw.height, bbox[3] + pad))
-            logo = raw.crop(bbox)
-        else:
-            logo = raw
+                    min(logo.width, bbox[2] + pad),
+                    min(logo.height, bbox[3] + pad))
+            logo = logo.crop(bbox)
     else:
         rgb = raw.convert("RGB")
         grey = rgb.convert("L")
@@ -396,9 +416,16 @@ def load_logo(logo_path: str | None, max_w: int, max_h: int):
             bbox = (max(0, bbox[0] - pad), max(0, bbox[1] - pad),
                     min(rgb.width, bbox[2] + pad),
                     min(rgb.height, bbox[3] + pad))
-            logo = rgb.crop(bbox)
-        else:
-            logo = rgb
+            rgb = rgb.crop(bbox)
+        logo = _logo_rgba_in_memory(rgb)
+    # Safety net: the corners of the trimmed logo must be transparent.
+    # If they are not (an unexpected source format), force the alpha
+    # derivation on the RGB channels rather than paste a white box.
+    corners = [logo.getpixel((0, 0))[3], logo.getpixel((logo.width - 1, 0))[3],
+               logo.getpixel((0, logo.height - 1))[3],
+               logo.getpixel((logo.width - 1, logo.height - 1))[3]]
+    if min(corners) > 10:
+        logo = _logo_rgba_in_memory(logo.convert("RGB"))
     scale = min(max_w / logo.width, max_h / logo.height)
     new_w, new_h = int(logo.width * scale), int(logo.height * scale)
     return logo.resize((new_w, new_h), Image.LANCZOS)
@@ -437,23 +464,25 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
                 band: str = "left", strip: str = "cover-left") -> str:
     """Render one poster and save it. Returns the output path.
 
-    v2.2 layout (top to bottom): quote (hero, bold serif) -> attribution
+    v2.4 layout (top to bottom): quote (hero, bold serif) -> attribution
     ("— author" or "— Vietnamese proverb", only when given) ->
-    "(Book Title)" in small caps with letter-spacing -> gold rule ->
-    BOTTOM STRIP, directly on the cream background (no card, no second
-    background colour): the real book cover on one side,
-    kalannestudio.com centred, and the Kalanne logo on the other side.
+    "(Book Title)" in small caps with letter-spacing -> muted-clay rule ->
+    BOTTOM STRIP (230 px, directly on the cream background, no card, no
+    second background colour): the real book cover on one side (or a
+    champagne diamond ornament for non-book items), kalannestudio.com
+    letter-spaced and centred in the free zone, and the Kalanne logo —
+    always RGBA, always pasted with its alpha mask — on the other side.
     `strip="cover-left"` (default) puts the cover left and the logo
     right; `"cover-right"` swaps them. No brand text anywhere else.
     `subline` is a backwards-compatible alias for `book_title`.
 
-    The cover is ALWAYS present for book items (170 px tall in the
+    The cover is ALWAYS present for book items (190 px tall in the
     strip) — long quotes keep their size (never below 56 pt) because
     the strip is fixed and the quote block lives above it. Non-book
     items (tools / newsletter / library / digest / poll / element) get
-    the strip with logo + website and no cover. The logo is the
-    transparent PNG (assets/logo.png) pasted with its alpha mask, so
-    there is no white box on the cream background.
+    the same strip with a champagne diamond ornament in the cover zone.
+    The logo is always RGBA (alpha derived in memory for JPG sources)
+    and pasted with its alpha mask, so there is no white box.
 
     A thin element spine runs down the left edge (or across the top with
     band="top"), coloured by the book's element; library/community items
@@ -509,22 +538,24 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
     # ---- v2.2 bottom strip: NO card. The book cover, the website
     # line and the Kalanne logo sit directly on the cream background —
     # one single background, no second colour anywhere (NHAT 2026-11-29).
-    # The cover is ALWAYS present for book items (170 px tall); the
-    # transparent logo (assets/logo.png) is pasted with its alpha mask,
-    # so the old white-box artifact is gone without any card. ----
+    # The cover is ALWAYS present for book items (190 px tall); the
+    # logo (always RGBA since v2.4) is pasted with its alpha mask, so
+    # the old white-box artifact is gone without any card. ----
     STRIP_X0, STRIP_X1 = 100, 1100
-    STRIP_H = 200
-    STRIP_Y1 = SIZE - 60
+    STRIP_H = 230
+    STRIP_Y1 = SIZE - 50
     STRIP_Y0 = STRIP_Y1 - STRIP_H
-    COVER_H = 170
-    LOGO_MAX_H = 150
+    COVER_H = 190
+    LOGO_MAX_H = 180
 
-    # Cover first (height-based): always 170 px tall when present.
+    # Cover first (height-based): always 190 px tall when present.
     cover = load_cover_h(cover_path, COVER_H) if cover_path else None
     cover_w = cover.width if cover is not None else 0
 
-    # Logo sized to fit the strip (never cropped, never altered).
-    logo = load_logo(logo_path, max_w=430, max_h=LOGO_MAX_H)
+    # Logo sized to fit the strip. v2.4: load_logo ALWAYS returns
+    # RGBA (transparent background, derived in memory for JPG sources),
+    # so the paste below can always use the alpha mask.
+    logo = load_logo(logo_path, max_w=400, max_h=LOGO_MAX_H)
     logo_w = logo.width if logo is not None else 0
 
     # Attribution line ("— author" / "— Vietnamese proverb").
@@ -544,8 +575,9 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
                                   book_tracking, max_width=860)
     book_h = len(book_lines) * int(36 * 1.5) if book_lines else 0
 
-    # Website line (drawn centred in the strip).
-    foot_font = load_font(30) if mindset else load_font(38, bold=True)
+    # Website line (drawn in the strip, letter-spaced, v2.4).
+    foot_font = load_font(32) if mindset else load_font(40, bold=True)
+    foot_tracking = 2
 
     # Fixed gaps inside the quote block (the website line and the logo
     # now live in the strip, so the block ends with the gold rule).
@@ -656,16 +688,42 @@ def make_poster(quote: str, out_path: str, attribution: str | None = None,
                         cover_x + cover.width - 1,
                         cover_y + cover.height - 1],
                        outline=GOLD_DARK, width=2)
-    # Website centred in the strip.
-    web_fill = BROWN if not mindset else (110, 100, 85)
-    draw.text((600, strip_cy), "kalannestudio.com", font=foot_font,
-              fill=web_fill, anchor="ma")
+    else:
+        # v2.4: no-cover items (library / community) get a champagne
+        # diamond ornament in the cover zone, so their strip balances
+        # exactly like a book poster's instead of sitting empty.
+        orn_cx = cover_x + 62 if strip != "cover-right" else cover_x + cover_w - 62
+        if strip == "cover-right":
+            orn_cx = STRIP_X1 - 22 - 62
+        r_out, r_in = 44, 26
+        draw.polygon([(orn_cx, strip_cy - r_out), (orn_cx + r_out, strip_cy),
+                      (orn_cx, strip_cy + r_out), (orn_cx - r_out, strip_cy)],
+                     outline=GOLD_DARK, width=3)
+        draw.polygon([(orn_cx, strip_cy - r_in), (orn_cx + r_in, strip_cy),
+                      (orn_cx, strip_cy + r_in), (orn_cx - r_in, strip_cy)],
+                     outline=GOLD, width=2)
+        draw.ellipse([orn_cx - 5, strip_cy - 5, orn_cx + 5, strip_cy + 5],
+                     fill=GOLD_DARK)
+    # Website line, v2.4: letter-spaced and centred in the FREE zone
+    # between the cover/ornament and the logo, truly middle-anchored
+    # on the strip centre (v2.3 used anchor "ma" at the centre, which
+    # pushed the line into the strip's lower half). At 40 pt bold it
+    # stays readable at Telegram thumbnail size.
+    web_fill = BROWN_DARK if not mindset else (110, 100, 85)
+    if strip == "cover-right":
+        zone_x0 = logo_x + logo_w + 28
+        zone_x1 = (cover_x - 28) if cover is not None else orn_cx - 58
+    else:
+        zone_x0 = (cover_x + cover_w + 28) if cover is not None else STRIP_X0 + 150
+        zone_x1 = logo_x - 28
+    web_cx = (zone_x0 + zone_x1) // 2
+    web_y = strip_cy - int(foot_font.size * 0.62)
+    draw_tracked(draw, web_cx, web_y, "kalannestudio.com", foot_font,
+                 foot_tracking, web_fill)
     if logo is not None:
         logo_y = STRIP_Y0 + (STRIP_H - logo.height) // 2
-        if logo.mode == "RGBA":
-            img.paste(logo, (logo_x, logo_y), logo)
-        else:
-            img.paste(logo, (logo_x, logo_y))
+        # v2.4: the logo is always RGBA — always paste with its mask.
+        img.paste(logo, (logo_x, logo_y), logo)
 
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     img.save(out_path, "JPEG", quality=92)
@@ -787,6 +845,29 @@ SAMPLES_V23 = [
      "kalanne", None, None, "quietly-rich.webp"),
 ]
 
+# v2.4 samples (2026-12-01, Alexia: Luxury Old Money / "vua mat" pass):
+# same 4 quotes as samples 12-15 / 16-19 / 20-23, for direct comparison.
+# 24 kalanne v2.4, No You Keep quote, muted-clay Fire spine, roomier strip.
+# 25 kalanne v2.4, long Epictetus k158, warm-grey Air spine.
+# 26 mindset v2.4, Vietnamese proverb, Fire spine, NO yellow highlight.
+# 27 kalanne v2.4, short proverb, Quietly Rich, Earth spine.
+SAMPLES_V24 = [
+    ("A clear no today saves a hundred resentful yeses tomorrow.",
+     None, "The No You Keep", "sample-24.jpg",
+     "kalanne", None, None, "the-no-you-keep.webp"),
+    ("Men are disturbed, not by things, but by the principles and notions "
+     "which they form concerning things.",
+     "Epictetus, Enchiridion 5", "Think Like a Stoic, Live Like One",
+     "sample-25.jpg", "kalanne", None, None, "think-like-a-stoic.webp"),
+    ("Fire tests gold. Hardship tests strength.",
+     "Vietnamese proverb", "The Resilience Equation", "sample-26.jpg",
+     "mindset", "Hardship tests strength", "gold",
+     "the-resilience-equation.webp"),
+    ("Knowing enough is being rich.",
+     "Vietnamese proverb", "Quietly Rich", "sample-27.jpg",
+     "kalanne", None, None, "quietly-rich.webp"),
+]
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Kalanne branded poster generator")
     parser.add_argument("--text", help="Quote text to render on the poster")
@@ -834,10 +915,29 @@ def main(argv: list[str] | None = None) -> int:
                         help="Generate the v2.2 sample posters 16-19 into posters/")
     parser.add_argument("--v23-samples", action="store_true",
                         help="Generate the v2.3 sample posters 20-23 into posters/")
+    parser.add_argument("--v24-samples", action="store_true",
+                        help="Generate the v2.4 sample posters 24-27 into posters/")
     args = parser.parse_args(argv)
 
     base = os.path.dirname(os.path.abspath(__file__))
     logo = args.logo or default_logo_path()
+
+    if args.v24_samples:
+        out_dir = os.path.join(base, "posters")
+        covers_dir = os.path.join(base, "assets", "covers")
+        for quote, attribution, book_title, name, style, hl, ul, cover in SAMPLES_V24:
+            cover_path = None
+            if cover:
+                cand = (cover if os.path.sep in cover else
+                        os.path.join(covers_dir, cover))
+                cover_path = cand if os.path.exists(cand) else None
+            path = make_poster(quote, os.path.join(out_dir, name),
+                               attribution=attribution, book_title=book_title,
+                               logo_path=logo, style=style,
+                               highlight=hl, underline=ul,
+                               cover_path=cover_path)
+            print(f"wrote {path}")
+        return 0
 
     if args.v23_samples:
         out_dir = os.path.join(base, "posters")
