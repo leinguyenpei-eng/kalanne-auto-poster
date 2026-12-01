@@ -218,8 +218,8 @@ def poster_lines(item: dict) -> tuple[str | None, str | None]:
             book = "The Kalanne Library"
     if item.get("type") == "verified-quote":
         return item.get("attribution"), book
-    if item.get("attribution") == "Vietnamese proverb":
-        return "Vietnamese proverb", book
+    if item.get("attribution"):
+        return item["attribution"], book
     return None, book
 
 
