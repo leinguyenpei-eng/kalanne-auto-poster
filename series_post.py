@@ -39,6 +39,14 @@ def call(token, method, fields, photo_path=None):
     with urllib.request.urlopen(req, timeout=60) as r:
         return json.load(r)
 
+def _is_image(path):
+    try:
+        with open(path, "rb") as fh:
+            head = fh.read(8)
+        return head.startswith(b"\x89PNG") or head.startswith(b"\xff\xd8\xff")
+    except OSError:
+        return False
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
@@ -63,10 +71,17 @@ def main():
     if not token:
         sys.exit("TELEGRAM_BOT_TOKEN is not set")
     for p in due:
+        res = None
         if p.get("photo"):
-            res = call(token, "sendPhoto", {"chat_id": channel, "caption": p["text"]},
-                       os.path.join(ROOT, p["photo"]))
-        else:
+            photo_path = os.path.join(ROOT, p["photo"])
+            if _is_image(photo_path):
+                try:
+                    res = call(token, "sendPhoto", {"chat_id": channel, "caption": p["text"]},
+                               photo_path)
+                except Exception as e:
+                    print(f"photo failed for {p['id']} ({e}); sending text only")
+                    res = None
+        if res is None:
             res = call(token, "sendMessage", {"chat_id": channel, "text": p["text"]})
         mid = res["result"]["message_id"]
         if p.get("pin"):
