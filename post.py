@@ -432,6 +432,10 @@ def configured_destinations() -> dict[str, dict]:
     discord_url = os.environ.get("DISCORD_WEBHOOK_URL")
     if discord_url:
         dests["discord"] = {"webhook_url": discord_url}
+    # ONLY_DESTINATION=discord (manual test runs) keeps just that one.
+    only = os.environ.get("ONLY_DESTINATION", "").strip().lower()
+    if only and only != "all":
+        dests = {k: v for k, v in dests.items() if k == only}
     return dests
 
 

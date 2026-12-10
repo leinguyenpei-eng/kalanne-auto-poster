@@ -43,6 +43,10 @@ on:
         description: "How many items to post (default 1)"
         required: false
         default: "1"
+      only:
+        description: "Post to one destination only, for a test (all, telegram, facebook, discord)"
+        required: false
+        default: "all"
 
 permissions:
   contents: write
@@ -74,6 +78,7 @@ jobs:
           FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
           MESSENGER_GROUP_THREAD_ID: ${{ secrets.MESSENGER_GROUP_THREAD_ID }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          ONLY_DESTINATION: ${{ inputs.only || 'all' }}
         run: |
           # The 19:00 UTC run (1 pm Chicago in winter) is the daily video
           # slot: share the newest YouTube Short. If there is none to share
