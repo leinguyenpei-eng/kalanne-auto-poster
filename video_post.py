@@ -34,7 +34,8 @@ import requests
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from post import (FOOTER, STATE_FILE, TELEGRAM_API,  # noqa: E402
-                  load_json, save_json, _split_for_discord)
+                  load_json, save_json, _split_for_discord,
+                  normalize_webhook_url)
 
 CHANNEL_ID = "UCQBro0Y8xi_EWag7aO-5k3w"  # @leinguyenpei
 FEED_URL = f"https://www.youtube.com/feeds/videos.xml?channel_id={CHANNEL_ID}"
@@ -106,6 +107,16 @@ def send_telegram_link(token: str, channel: str, text: str) -> tuple[bool, str]:
 
 
 def send_discord_link(webhook_url: str, text: str) -> tuple[bool, str]:
+    webhook_url = normalize_webhook_url(webhook_url)
+    if not webhook_url:
+        return False, "DISCORD_WEBHOOK_URL is not a Discord webhook link"
+    try:
+        return _send_discord_link(webhook_url, text)
+    except requests.RequestException as exc:
+        return False, f"webhook error: {type(exc).__name__}"
+
+
+def _send_discord_link(webhook_url: str, text: str) -> tuple[bool, str]:
     for chunk in _split_for_discord(text):
         resp = requests.post(webhook_url, json={
             "content": chunk, "allowed_mentions": {"parse": []}}, timeout=60)

@@ -372,6 +372,29 @@ def send_discord(webhook_url: str, message: str,
     The first chunk of text goes with the image; any overflow past
     Discord's 2,000-character limit follows as plain messages.
     """
+    webhook_url = normalize_webhook_url(webhook_url)
+    if not webhook_url:
+        return False, ("DISCORD_WEBHOOK_URL is not a Discord webhook link "
+                       "(it should look like https://discord.com/api/webhooks/...)")
+    try:
+        return _send_discord(webhook_url, message, image_path)
+    except requests.RequestException as exc:
+        return False, f"webhook error: {type(exc).__name__}"
+
+
+def normalize_webhook_url(value: str) -> str | None:
+    """Accept the webhook link with or without https://, trimmed; return
+    None when it is not a Discord webhook link at all."""
+    url = (value or "").strip().strip('"').strip("'")
+    if url and not url.lower().startswith(("http://", "https://")):
+        url = "https://" + url
+    if "/api/webhooks/" not in url:
+        return None
+    return url
+
+
+def _send_discord(webhook_url: str, message: str,
+                  image_path: str) -> tuple[bool, str]:
     chunks = _split_for_discord(message) or [""]
     with open(image_path, "rb") as fh:
         files = {"files[0]": (os.path.basename(image_path), fh, "image/jpeg")}

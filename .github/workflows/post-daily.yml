@@ -89,6 +89,9 @@ jobs:
           python post.py --count ${{ inputs.count || 1 }}
 
       - name: Save state (30-day no-repeat memory)
+        # Runs even when one destination failed, so items that did go out
+        # are recorded and not posted again tomorrow.
+        if: always()
         run: |
           git config user.name "kalanne-auto-poster"
           git config user.email "auto-poster@kalannestudio.com"
