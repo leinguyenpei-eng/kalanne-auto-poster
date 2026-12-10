@@ -468,3 +468,19 @@ Content is Kalanne by Le's own material (site facts + approved drafts).
 Do not add invented claims to the bank — see the grounding rules above.
 The code uses only free/open libraries (Pillow, requests) and the
 official Telegram Bot API + Meta Graph API.
+
+## Discord
+
+The same poster and caption (without the "join our Telegram" line) can go to
+the Kalanne Discord server.
+
+1. In Discord, open the server, then **Server Settings > Integrations >
+   Webhooks > New Webhook**.
+2. Name it `Kalanne auto-poster`, set its channel to **#new-books**, and click
+   **Copy Webhook URL**.
+3. In GitHub: **Settings > Secrets and variables > Actions > New repository
+   secret**, name `DISCORD_WEBHOOK_URL`, paste the URL.
+
+From the next scheduled run, every post also lands in that channel. Remove
+the secret to stop. Treat the webhook URL like a password: anyone who has it
+can post in the channel.
