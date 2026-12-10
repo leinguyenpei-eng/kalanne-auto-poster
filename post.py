@@ -8,6 +8,7 @@ renders a branded poster for each, and sends the same text + poster to:
      FACEBOOK_PAGE_ACCESS_TOKEN)
   3. Facebook Messenger group run by the Page (Messenger Send API,
      same FACEBOOK_PAGE_ACCESS_TOKEN + MESSENGER_GROUP_THREAD_ID)
+  4. Discord channel (channel webhook, DISCORD_WEBHOOK_URL)
 
 Usage:
     python post.py --dry-run --count 5     # print what would post, post nothing
@@ -20,6 +21,7 @@ Environment (never commit tokens; use GitHub repo secrets in Actions):
     FACEBOOK_PAGE_ID            Page asset id (Kalanne by Le: 123903207797093)
     FACEBOOK_PAGE_ACCESS_TOKEN  Page access token (long-lived)
     MESSENGER_GROUP_THREAD_ID   Thread id of the Page-run Messenger group chat
+    DISCORD_WEBHOOK_URL         Webhook URL of the Discord channel to post in
 
 Destinations with missing credentials are skipped (logged, not fatal).
 State (posted ids + dates) lives in state.json; the GitHub workflow
@@ -340,6 +342,54 @@ def send_messenger_group(token: str, thread_id: str, message: str,
                       else f"text send failed: {resp2.status_code} {resp2.text[:200]}")
 
 
+DISCORD_CONTENT_LIMIT = 2000
+
+
+def _split_for_discord(message: str) -> list[str]:
+    """Split text into chunks under Discord's 2,000-character limit,
+    breaking at paragraph or line ends where possible."""
+    chunks: list[str] = []
+    rest = message.strip()
+    while len(rest) > DISCORD_CONTENT_LIMIT:
+        cut = rest.rfind("\n\n", 0, DISCORD_CONTENT_LIMIT)
+        if cut < DISCORD_CONTENT_LIMIT // 2:
+            cut = rest.rfind("\n", 0, DISCORD_CONTENT_LIMIT)
+        if cut < DISCORD_CONTENT_LIMIT // 2:
+            cut = rest.rfind(" ", 0, DISCORD_CONTENT_LIMIT)
+        if cut <= 0:
+            cut = DISCORD_CONTENT_LIMIT
+        chunks.append(rest[:cut].rstrip())
+        rest = rest[cut:].lstrip()
+    if rest:
+        chunks.append(rest)
+    return chunks
+
+
+def send_discord(webhook_url: str, message: str,
+                 image_path: str) -> tuple[bool, str]:
+    """Post poster + text to a Discord channel through a channel webhook.
+
+    The first chunk of text goes with the image; any overflow past
+    Discord's 2,000-character limit follows as plain messages.
+    """
+    chunks = _split_for_discord(message) or [""]
+    with open(image_path, "rb") as fh:
+        files = {"files[0]": (os.path.basename(image_path), fh, "image/jpeg")}
+        data = {"payload_json": json.dumps({
+            "content": chunks[0],
+            "allowed_mentions": {"parse": []},
+        })}
+        resp = requests.post(webhook_url, data=data, files=files, timeout=60)
+    if not resp.ok:
+        return False, f"webhook failed: {resp.status_code} {resp.text[:200]}"
+    for chunk in chunks[1:]:
+        r = requests.post(webhook_url, json={
+            "content": chunk, "allowed_mentions": {"parse": []}}, timeout=60)
+        if not r.ok:
+            return False, f"webhook (overflow) failed: {r.status_code} {r.text[:200]}"
+    return True, ""
+
+
 def configured_destinations() -> dict[str, dict]:
     """Which destinations have credentials right now."""
     dests: dict[str, dict] = {}
@@ -356,6 +406,9 @@ def configured_destinations() -> dict[str, dict]:
     thread_id = os.environ.get("MESSENGER_GROUP_THREAD_ID")
     if fb_token and thread_id:
         dests["messenger"] = {"token": fb_token, "thread_id": thread_id}
+    discord_url = os.environ.get("DISCORD_WEBHOOK_URL")
+    if discord_url:
+        dests["discord"] = {"webhook_url": discord_url}
     return dests
 
 
@@ -393,7 +446,8 @@ def main(argv: list[str] | None = None) -> int:
     if not args.dry_run and not dests:
         print("ERROR: no destination is configured. Set TELEGRAM_BOT_TOKEN "
               "and/or FACEBOOK_PAGE_ACCESS_TOKEN (+ FACEBOOK_PAGE_ID, "
-              "optionally MESSENGER_GROUP_THREAD_ID).", file=sys.stderr)
+              "optionally MESSENGER_GROUP_THREAD_ID) and/or "
+              "DISCORD_WEBHOOK_URL.", file=sys.stderr)
         return 1
 
     failures = 0
@@ -411,7 +465,7 @@ def main(argv: list[str] | None = None) -> int:
 
         if args.dry_run:
             print("DRY RUN — nothing posted. Destinations that would be "
-                  f"used (if configured): telegram, facebook, messenger.")
+                  f"used (if configured): telegram, facebook, messenger, discord.")
             continue
 
         os.makedirs(args.posters_dir, exist_ok=True)
@@ -450,6 +504,16 @@ def main(argv: list[str] | None = None) -> int:
             print(f"messenger: {'OK' if ok else 'FAILED — ' + err}")
             if ok:
                 sent.append("messenger")
+            else:
+                failures += 1
+        if "discord" in dests:
+            # Discord gets the post without the "join our Telegram" CTA.
+            ok, err = send_discord(dests["discord"]["webhook_url"],
+                                   compose_message(item, add_cta=False),
+                                   image_path)
+            print(f"discord: {'OK' if ok else 'FAILED — ' + err}")
+            if ok:
+                sent.append("discord")
             else:
                 failures += 1
         if not dests:
