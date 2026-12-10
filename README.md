@@ -484,3 +484,14 @@ the Kalanne Discord server.
 From the next scheduled run, every post also lands in that channel. Remove
 the secret to stop. Treat the webhook URL like a password: anyone who has it
 can post in the channel.
+
+## Daily video slot
+
+The 19:00 UTC run (1 pm Chicago in winter) shares a YouTube Short instead
+of a poster: `video_post.py` reads the channel's public RSS feed
+(@leinguyenpei, no API key), picks the newest video not shared in the last
+30 days — book promo videos whose description links to kalannestudio.com
+first — and posts its title, the buy link and the Shorts link to Telegram and
+Discord. Both apps show a playable preview. Facebook is skipped because the
+Page already gets these videos as Reels through Metricool. If there is no
+video to share, that run posts a normal poster item.

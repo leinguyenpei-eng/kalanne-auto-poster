@@ -1,6 +1,8 @@
 # Kalanne by Le — daily auto-poster
 #
 # Posts 5 fresh items a day to the Telegram channel + Facebook Page
+# (+ Discord when DISCORD_WEBHOOK_URL is set). The 19:00 UTC run shares
+# the newest YouTube Short instead (video_post.py), falling back to a poster.
 # (+ the Page-run Messenger group when configured), spread across the
 # Chicago daytime. Each run posts ONE item; five runs a day = five posts.
 #
@@ -64,6 +66,7 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Post one item
+        id: post
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
@@ -71,7 +74,19 @@ jobs:
           FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
           MESSENGER_GROUP_THREAD_ID: ${{ secrets.MESSENGER_GROUP_THREAD_ID }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-        run: python post.py --count ${{ inputs.count || 1 }}
+        run: |
+          # The 19:00 UTC run (1 pm Chicago in winter) is the daily video
+          # slot: share the newest YouTube Short. If there is none to share
+          # (exit 3), post a normal poster item instead.
+          if [ "${{ github.event.schedule }}" = "0 19 * * *" ]; then
+            set +e
+            python video_post.py
+            code=$?
+            set -e
+            if [ "$code" -ne 3 ]; then exit "$code"; fi
+            echo "No video to share — posting a poster item instead."
+          fi
+          python post.py --count ${{ inputs.count || 1 }}
 
       - name: Save state (30-day no-repeat memory)
         run: |
