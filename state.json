@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-13T16:57:53-06:00",
+  "last_run": "2026-12-13T16:57:54-06:00",
   "posted": [
     {
       "id": "k001",
@@ -875,6 +875,47 @@
       },
       "attachment": "/home/runner/work/kalanne-auto-poster/kalanne-auto-poster/posters/generated/k086.jpg",
       "legacy_recorded": true
+    },
+    {
+      "key": "2026-12-13:test:music:rK8tSIPAxrQ",
+      "date": "2026-12-13",
+      "slot": 0,
+      "kind": "music",
+      "item_id": "rK8tSIPAxrQ",
+      "lang": "en",
+      "text": "MUSIC — Alexia Le\n\nWay Up High\n“Your love's got me high, looking down on the world”\n\nOne original song, kept simple.\nhttps://youtube.com/shorts/rK8tSIPAxrQ\n\nBooks: Kalanne library — https://www.kalannestudio.com/books?utm_source=dt&utm_medium=auto&utm_content=rK8tSIPAxrQ\nYouTube: https://www.youtube.com/@leinguyenpei",
+      "text_hash": "755b56f5d48c2e341ed5a15bbf01c379f2b385991746474e94a45e77cd959007",
+      "fallback_for": null,
+      "book_id": null,
+      "test": true,
+      "lost_slot_recovered": false,
+      "resume_at": null,
+      "defer_reason": null,
+      "status": "partial",
+      "scheduled_for": "2026-12-13T16:57:50-06:00",
+      "delay_minutes": 0,
+      "created_at": "2026-12-13T16:57:54-06:00",
+      "updated_at": "2026-12-13T16:57:54-06:00",
+      "destinations": {
+        "telegram": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        },
+        "discord": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        }
+      }
     }
   ],
   "dead_videos": [],
