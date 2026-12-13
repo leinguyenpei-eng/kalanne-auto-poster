@@ -1,105 +1,230 @@
-# Kalanne by Le — daily auto-poster
+# Kalanne by Le / Alexia Le — combined daily auto-poster (round 8)
 #
-# Posts 5 fresh items a day to the Telegram channel + Facebook Page
-# (+ Discord when DISCORD_WEBHOOK_URL is set). The 19:00 UTC run shares
-# the newest YouTube Short instead (video_post.py), falling back to a poster.
-# (+ the Page-run Messenger group when configured), spread across the
-# Chicago daytime. Each run posts ONE item; five runs a day = five posts.
+# Five posts a day, visible text identical on Telegram + Discord,
+# slots numbered by Chicago wall-clock time:
+#   slot 1  MUSIC Short (VI)                    06:37 Chicago
+#                                               19:37 ICT (CST) /
+#                                               18:37 ICT (CDT)
+#   slot 2  BOOKS poster                        09:37 Chicago
+#   slot 3  MUSIC Short (EN)                    12:07 Chicago
+#   slot 4  BOOKS poster / Book Reel Mon-Wed-Fri 14:37 Chicago
+#   slot 5  BOOKS poster                        17:07 Chicago
+# Cron is 7,22,37,52: reconcile.py computes due slots in
+# America/Chicago (zoneinfo, DST-safe), recovers same-day only,
+# starts strictly before 23:00 Chicago, never starts a post
+# 00:00-06:00 Chicago, caps 5/day (scheduled + actual day) and
+# keeps a 60-minute gap per destination. Slot 1 past 11:00 CST
+# is lost + alerted, never revived. Only slots at/after the
+# go-live activation timestamp exist. Every past day from
+# go-live/last audit through yesterday is audited (lost slots +
+# heartbeat, alert once each). One total job deadline is
+# stamped in the first step; sleep/network/commits all draw
+# from it. Alerts print as ::warning/::error annotations.
+# Dry-runs and idle runs never commit state; save-state runs
+# only for a real schedule run with due work or a real manual
+# dispatch from main.
 #
-# Cron times are UTC. Chicago is UTC-6 in winter (CST) and UTC-5 in
-# summer (CDT), so local times shift by one hour with daylight saving
-# — still inside daytime either way:
-#   14:00 UTC = 08:00 CST / 09:00 CDT
-#   16:30 UTC = 10:30 CST / 11:30 CDT
-#   19:00 UTC = 13:00 CST / 14:00 CDT
-#   21:30 UTC = 15:30 CST / 16:30 CDT
-#   23:30 UTC = 17:30 CST / 18:30 CDT
-#
-# Secrets needed (Settings > Secrets and variables > Actions):
-#   TELEGRAM_BOT_TOKEN         - from @BotFather (see README)
-#   TELEGRAM_CHANNEL           - @kalannestudio
-#   FACEBOOK_PAGE_ID           - 123903207797093
-#   FACEBOOK_PAGE_ACCESS_TOKEN - long-lived Page token
-#   MESSENGER_GROUP_THREAD_ID  - thread id of the Page-run Messenger group
-#                                (optional; see README "Messenger group")
-#   DISCORD_WEBHOOK_URL        - webhook of the Kalanne Discord #new-books
-#                                channel (optional; see README "Discord")
-#
-# state.json is committed back after every run so the 30-day no-repeat
-# rule survives across runs. Nothing else is written to the repo.
+# Only Telegram + Discord take part. Secrets (existing only):
+#   TELEGRAM_BOT_TOKEN, TELEGRAM_CHANNEL, DISCORD_WEBHOOK_URL
+# State is committed after each successful send on real runs
+# (AUTO_POSTER_COMMIT_STATE=1) and again by the save-state step.
+# A real manual dispatch is only allowed from main.
 
 name: Kalanne daily posts
 
 on:
   schedule:
-    - cron: "0 14 * * *"
-    - cron: "30 16 * * *"
-    - cron: "0 19 * * *"
-    - cron: "30 21 * * *"
-    - cron: "30 23 * * *"
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
     inputs:
-      count:
-        description: "How many items to post (default 1)"
-        required: false
-        default: "1"
-      only:
-        description: "Post to one destination only, for a test (all, telegram, facebook, discord)"
-        required: false
-        default: "all"
+      kind:
+        description: "What to post (auto = due slots now)"
+        type: choice
+        options: [auto, book, music, book_reel]
+        default: auto
+      lang:
+        description: "Music language (kind=music only)"
+        type: choice
+        options: [en, vi]
+        default: en
+      slot:
+        description: "Slot number (auto = derive from kind/lang)"
+        type: choice
+        options: [auto, "1", "2", "3", "4", "5"]
+        default: auto
+      dry_run:
+        description: "Dry run: print pick + exact text, post nothing"
+        type: boolean
+        default: false
+      test_post:
+        description: "Test post: real send, test=true, no slot/cap"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
 
+concurrency:
+  group: kalanne-auto-poster
+  cancel-in-progress: false
+
 jobs:
   post:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: .
+    timeout-minutes: 25
     steps:
+      - name: Stamp job deadline
+        run: |
+          echo "AUTO_POSTER_JOB_DEADLINE_EPOCH=$(( $(date +%s) + 1200 ))" >> "$GITHUB_ENV"
       - name: Check out
         uses: actions/checkout@v4
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Check due work
+        id: due
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "due=true" >> "$GITHUB_OUTPUT"
+          else
+            python reconcile.py --check-due
+          fi
       - name: Install dependencies
+        if: steps.due.outputs.due == 'true'
         run: pip install -r requirements.txt
-
-      - name: Post one item
+      - name: Validate video bank
+        if: steps.due.outputs.due == 'true'
+        run: python video_post.py --validate-bank
+      - name: Validate content bank (compose+audit every poster)
+        if: steps.due.outputs.due == 'true'
+        run: python post.py --slot 2 --validate-content-bank
+      - name: Validate poster assets
+        if: steps.due.outputs.due == 'true'
+        run: python post.py --validate-poster-assets
+      - name: Post due slots / manual slot
+        if: steps.due.outputs.due == 'true'
         id: post
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
-          FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
-          FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
-          MESSENGER_GROUP_THREAD_ID: ${{ secrets.MESSENGER_GROUP_THREAD_ID }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-          ONLY_DESTINATION: ${{ inputs.only || 'all' }}
+          AUTO_POSTER_COMMIT_STATE: ${{ (github.event_name == 'schedule' || (inputs.dry_run != true && github.ref == 'refs/heads/main')) && '1' || '0' }}
+          EVENT_NAME: ${{ github.event_name }}
+          GIT_REF: ${{ github.ref }}
+          INPUT_KIND: ${{ inputs.kind || 'auto' }}
+          INPUT_LANG: ${{ inputs.lang || 'en' }}
+          INPUT_SLOT: ${{ inputs.slot || 'auto' }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run || false }}
+          INPUT_TEST_POST: ${{ inputs.test_post || false }}
         run: |
-          # The 19:00 UTC run (1 pm Chicago in winter) is the daily video
-          # slot: share the newest YouTube Short. If there is none to share
-          # (exit 3), post a normal poster item instead.
-          if [ "${{ github.event.schedule }}" = "0 19 * * *" ]; then
-            set +e
-            python video_post.py
-            code=$?
-            set -e
-            if [ "$code" -ne 3 ]; then exit "$code"; fi
-            echo "No video to share — posting a poster item instead."
-          fi
-          python post.py --count ${{ inputs.count || 1 }}
-
-      - name: Save state (30-day no-repeat memory)
-        # Runs even when one destination failed, so items that did go out
-        # are recorded and not posted again tomorrow.
-        if: always()
-        run: |
+          set -uo pipefail
           git config user.name "kalanne-auto-poster"
           git config user.email "auto-poster@kalannestudio.com"
-          git add state.json
-          git diff --cached --quiet || git commit -m "auto-poster: record posted items [skip ci]"
-          git push
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] \
+             && [ "$INPUT_DRY_RUN" != "true" ] \
+             && [ "$GIT_REF" != "refs/heads/main" ]; then
+            echo "::error title=auto-poster dispatch::real manual dispatch only from main."
+            exit 2
+          fi
+          DRY="" OFFLINE="" TEST=""
+          [ "$INPUT_DRY_RUN" = "true" ] && { DRY="--dry-run"; OFFLINE="--offline"; }
+          [ "$INPUT_TEST_POST" = "true" ] && TEST="--test-post"
+          if [ "$EVENT_NAME" = "schedule" ] || [ "$INPUT_KIND" = "auto" ]; then
+            if [ -n "$DRY" ]; then
+              python video_post.py --kind music --lang vi --slot 1 $DRY $OFFLINE
+              exit $?
+            fi
+            python reconcile.py --auto
+            exit $?
+          fi
+          KIND="$INPUT_KIND" LANG="$INPUT_LANG" SLOT="" EXPECTED=""
+          case "$KIND:$LANG" in
+            music:vi) EXPECTED=1 ;;
+            music:en) EXPECTED=3 ;;
+            book_reel:*) EXPECTED=4 ;;
+            book:*) EXPECTED="" ;;
+          esac
+          if [ "$KIND" = "book" ]; then
+            SLOT=2
+            case "$INPUT_SLOT" in
+              auto) ;;
+              2|4|5) SLOT="$INPUT_SLOT" ;;
+              *) echo "::error title=auto-poster dispatch::kind=book belongs to slot 2, 4 or 5."; exit 2 ;;
+            esac
+          else
+            SLOT="$EXPECTED"
+            if [ "$INPUT_SLOT" != "auto" ] && [ "$INPUT_SLOT" != "$EXPECTED" ]; then
+              echo "::error title=auto-poster dispatch::kind=$KIND lang=$LANG belongs to slot $EXPECTED."
+              exit 2
+            fi
+          fi
+          echo "manual slot=$SLOT kind=$KIND lang=$LANG dry=${INPUT_DRY_RUN} test=${INPUT_TEST_POST}"
+          RECONCILE_CODE=0
+          if [ -z "$DRY" ] && [ -z "$TEST" ]; then
+            python reconcile.py --exclude-slot "$SLOT" || RECONCILE_CODE=$?
+          fi
+          MAIN_CODE=0
+          if [ "$KIND" = "book" ]; then
+            python post.py --slot "$SLOT" $DRY $TEST || MAIN_CODE=$?
+          else
+            if [ "$KIND" = "music" ]; then
+              python video_post.py --kind music --lang "$LANG" \
+                --slot "$SLOT" $DRY $OFFLINE $TEST || MAIN_CODE=$?
+            else
+              python video_post.py --kind book_reel \
+                --slot "$SLOT" $DRY $OFFLINE $TEST || MAIN_CODE=$?
+            fi
+            if [ "$MAIN_CODE" -eq 3 ] || [ "$MAIN_CODE" -eq 4 ]; then
+              if [ -n "$DRY" ]; then
+                echo "Dry run: poster fallback would run."
+                MAIN_CODE=0
+              else
+                echo "No verified video — poster fallback."
+                FALLBACK_CODE=0
+                python post.py --slot "$SLOT" --fallback-for video \
+                  --no-retry-partials $TEST || FALLBACK_CODE=$?
+                if [ "$FALLBACK_CODE" -ne 0 ]; then
+                  MAIN_CODE="$FALLBACK_CODE"
+                elif [ "$MAIN_CODE" -eq 4 ]; then
+                  echo "::error title=auto-poster fallback::fallback posted, partials unresolved."
+                  MAIN_CODE=1
+                else
+                  MAIN_CODE=0
+                fi
+              fi
+            elif [ "$MAIN_CODE" -eq 5 ]; then
+              echo "::warning title=auto-poster UNKNOWN::checks unknown; slot kept with backoff + alert."
+            fi
+          fi
+          if [ "$MAIN_CODE" -ne 0 ]; then exit "$MAIN_CODE"; fi
+          exit "$RECONCILE_CODE"
+      - name: Save state (delivery ledger + heartbeat)
+        if: always() && ((github.event_name == 'schedule' && steps.due.outputs.due == 'true') || (github.event_name == 'workflow_dispatch' && inputs.dry_run != true && github.ref == 'refs/heads/main'))
+        run: |
+          set -euo pipefail
+          git config user.name "kalanne-auto-poster"
+          git config user.email "auto-poster@kalannestudio.com"
+          date -u +%F > .auto-poster-heartbeat
+          git add state.json .auto-poster-heartbeat
+          if ! git diff --cached --quiet; then
+            git commit -m "auto-poster: record delivery [skip ci]"
+          fi
+          AHEAD="$(git rev-list --count "@{upstream}..HEAD" 2>/dev/null || echo 1)"
+          if [ "$AHEAD" = "0" ]; then
+            echo "state pushed / nothing ahead."
+            exit 0
+          fi
+          echo "$AHEAD local commit(s) ahead; pushing."
+          if ! git push; then
+            echo "::warning title=auto-poster state commit::push rejected; rebasing once and retrying."
+            git pull --rebase origin "${{ github.ref_name }}"
+            git push
+          fi
+          AHEAD="$(git rev-list --count "@{upstream}..HEAD" 2>/dev/null || echo 1)"
+          if [ "$AHEAD" != "0" ]; then
+            echo "::error title=auto-poster state commit::$AHEAD commit(s) still unpushed."
+            exit 1
+          fi
