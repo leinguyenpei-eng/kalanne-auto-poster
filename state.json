@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-13T16:46:03-06:00",
+  "last_run": "2026-12-13T16:46:05-06:00",
   "posted": [
     {
       "id": "k001",
@@ -630,6 +630,47 @@
       "thumbnail_url": "https://i.ytimg.com/vi/LNNdiF_5VGo/hq2.jpg",
       "attachment": "none_local",
       "legacy_recorded": true
+    },
+    {
+      "key": "2026-12-13:test:book:k087",
+      "date": "2026-12-13",
+      "slot": 0,
+      "kind": "book",
+      "item_id": "k087",
+      "lang": null,
+      "text": "BOOKS — Kalanne\n\nThe Resilience Equation\n\nFire tests gold. Hardship tests strength. Vietnamese proverb: “Lửa thử vàng, gian nan thử sức”.\n\nRead: https://www.kalannestudio.com/books/the-resilience-equation?utm_source=dt&utm_medium=auto&utm_content=k087\nYouTube: https://www.youtube.com/@leinguyenpei",
+      "text_hash": "eab4395a225fc3da2c14b00825476cbc011d343802e8528c11f7aa8085f4ee22",
+      "fallback_for": null,
+      "book_id": "the-resilience-equation",
+      "test": true,
+      "lost_slot_recovered": false,
+      "resume_at": null,
+      "defer_reason": null,
+      "status": "partial",
+      "scheduled_for": "2026-12-13T16:45:53-06:00",
+      "delay_minutes": 0,
+      "created_at": "2026-12-13T16:46:05-06:00",
+      "updated_at": "2026-12-13T16:46:05-06:00",
+      "destinations": {
+        "telegram": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        },
+        "discord": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        }
+      }
     }
   ],
   "dead_videos": [],
