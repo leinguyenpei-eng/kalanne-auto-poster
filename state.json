@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-13T05:32:12",
+  "last_run": "2026-12-13T06:34:46",
   "posted": [
     {
       "id": "k001",
@@ -450,6 +450,14 @@
     },
     {
       "id": "k076",
+      "date": "2026-12-13",
+      "destinations": [
+        "telegram",
+        "discord"
+      ]
+    },
+    {
+      "id": "k077",
       "date": "2026-12-13",
       "destinations": [
         "telegram",
