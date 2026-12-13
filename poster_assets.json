@@ -1,0 +1,25 @@
+{
+  "required_files": [
+    "poster.py",
+    "requirements.txt"
+  ],
+  "generated_dir": "posters/generated",
+  "covers": {
+    "metabolic-sabotage": "assets/covers/metabolic-sabotage.webp",
+    "in-sync-with-yourself": "assets/covers/in-sync-with-yourself.webp",
+    "quietly-rich": "assets/covers/quietly-rich.webp",
+    "when-love-becomes-chains": "assets/covers/when-love-becomes-chains.webp",
+    "the-geyser-effect": "assets/covers/the-geyser-effect.webp",
+    "the-woman-he-cannot-possess": "assets/covers/the-woman-he-cannot-possess.webp",
+    "borrowed-death": "assets/covers/borrowed-death.webp",
+    "burned-out-and-still-standing": "assets/covers/burned-out-and-still-standing.webp",
+    "the-resilience-equation": "assets/covers/the-resilience-equation.webp",
+    "the-three-non-negotiables": "assets/covers/the-three-non-negotiables.webp",
+    "hired-by-friday": "assets/covers/hired-by-friday.webp",
+    "the-time-you-actually-control": "assets/covers/the-time-you-actually-control.webp",
+    "the-mindset-you-inherited": "assets/covers/the-mindset-you-inherited.webp",
+    "the-no-you-keep": "assets/covers/the-no-you-keep.webp",
+    "think-like-a-stoic": "assets/covers/think-like-a-stoic.webp",
+    "the-last-thirty-four-seconds": "assets/covers/the-last-thirty-four-seconds.webp"
+  }
+}

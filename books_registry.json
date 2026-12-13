@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "source": "Single source of truth for book title <-> slug. Entries in video_bank.json store only book_id + mapping provenance; title and URL are derived here. A slug, once used, is never reused for another book.",
+  "books_url": "https://www.kalannestudio.com/books",
+  "books": [
+    {
+      "book_id": "metabolic-sabotage",
+      "title": "Metabolic Sabotage",
+      "slug": "metabolic-sabotage",
+      "status": "active",
+      "verified_at": "2026-12-13",
+      "source": "live click-verify 2026-12-13 (BOOK_PAGE_LIVE_CHECK_2026-12-13.md): page opens, no homepage redirect, H1 matches registry title",
+      "recheck_by": "2027-01-12"
+    },
+    {
+      "book_id": "in-sync-with-yourself",
+      "title": "In Sync With Yourself",
+      "slug": "in-sync-with-yourself",
+      "status": "active",
+      "verified_at": "2026-12-13",
+      "source": "live click-verify 2026-12-13 (BOOK_PAGE_LIVE_CHECK_2026-12-13.md): page opens, no homepage redirect, H1 matches registry title",
+      "recheck_by": "2027-01-12"
+    },
+    {
+      "book_id": "quietly-rich",
+      "title": "Quietly Rich",
+      "slug": "quietly-rich",
+      "status": "active",
+      "verified_at": "2026-12-13",
+      "source": "live click-verify 2026-12-13 (BOOK_PAGE_LIVE_CHECK_2026-12-13.md): page opens, no homepage redirect, H1 matches registry title",
+      "recheck_by": "2027-01-12"
+    },
+    {
+      "book_id": "when-love-becomes-chains",
+      "title": "When Love Becomes Chains",
+      "slug": "when-love-becomes-chains",
+      "status": "active",
+      "verified_at": "2026-12-13",
+      "source": "live click-verify 2026-12-13 (BOOK_PAGE_LIVE_CHECK_2026-12-13.md): page opens, no homepage redirect, H1 matches registry title",
+      "recheck_by": "2027-01-12"
+    },
+    {
+      "book_id": "the-geyser-effect",
+      "title": "The Geyser Effect",
+      "slug": "the-geyser-effect",
+      "status": "active",
+      "verified_at": "2026-12-13",
+      "source": "live click-verify 2026-12-13 (BOOK_PAGE_LIVE_CHECK_2026-12-13.md): page opens, no homepage redirect, H1 matches registry title",
+      "recheck_by": "2027-01-12"
+    },
+    {
+      "book_id": "the-woman-he-cannot-possess",
+      "title": "The Woman He Cannot Possess",
+      "slug": "the-woman-he-cannot-possess",
+      "status": "active",
+      "verified_at": "2026-12-13",
+      "source": "live click-verify 2026-12-13 (BOOK_PAGE_LIVE_CHECK_2026-12-13.md): page opens, no homepage redirect, H1 matches registry title",
+      "recheck_by": "2027-01-12"
+    },
+    {
+      "book_id": "borrowed-death",
+      "title": "Borrowed Death",
+      "slug": "borrowed-death",
+      "status": "active",
+      "verified_at": "2026-12-13",
+      "source": "live click-verify 2026-12-13 (BOOK_PAGE_LIVE_CHECK_2026-12-13.md): page opens, no homepage redirect, H1 matches registry title",
+      "recheck_by": "2027-01-12"
+    },
+    {
+      "book_id": "burned-out-and-still-standing",
+      "title": "Burned Out and Still Standing",
+      "slug": "burned-out-and-still-standing",
+      "status": "active",
+      "verified_at": "2026-12-13",
+      "source": "live click-verify 2026-12-13 (BOOK_PAGE_LIVE_CHECK_2026-12-13.md): page opens, no homepage redirect, H1 matches registry title",
+      "recheck_by": "2027-01-12"
+    },
+    {
+      "book_id": "the-resilience-equation",
+      "title": "The Resilience Equation",
+      "slug": "the-resilience-equation",
+      "status": "active",
+      "verified_at": "2026-12-13",
+      "source": "live click-verify 2026-12-13 (BOOK_PAGE_LIVE_CHECK_2026-12-13.md): page opens, no homepage redirect, H1 matches registry title",
+      "recheck_by": "2027-01-12"
+    },
+    {
+      "book_id": "the-three-non-negotiables",
+      "title": "The Three Non-Negotiables",
+      "slug": "the-three-non-negotiables",
+      "status": "active",
+      "verified_at": "2026-12-13",
+      "source": "live click-verify 2026-12-13 (BOOK_PAGE_LIVE_CHECK_2026-12-13.md): page opens, no homepage redirect, H1 matches registry title",
+      "recheck_by": "2027-01-12"
+    },
+    {
+      "book_id": "hired-by-friday",
+      "title": "Hired by Friday",
+      "slug": "hired-by-friday",
+      "status": "active",
+      "verified_at": "2026-12-13",
+      "source": "live click-verify 2026-12-13 (BOOK_PAGE_LIVE_CHECK_2026-12-13.md): page opens, no homepage redirect, H1 matches registry title",
+      "recheck_by": "2027-01-12"
+    },
+    {
+      "book_id": "the-time-you-actually-control",
+      "title": "The Time You Actually Control",
+      "slug": "the-time-you-actually-control",
+      "status": "active",
+      "verified_at": "2026-12-13",
+      "source": "live click-verify 2026-12-13 (BOOK_PAGE_LIVE_CHECK_2026-12-13.md): page opens, no homepage redirect, H1 matches registry title",
+      "recheck_by": "2027-01-12"
+    },
+    {
+      "book_id": "the-mindset-you-inherited",
+      "title": "The Mindset You Inherited",
+      "slug": "the-mindset-you-inherited",
+      "status": "active",
+      "verified_at": "2026-12-13",
+      "source": "live click-verify 2026-12-13 (BOOK_PAGE_LIVE_CHECK_2026-12-13.md): page opens, no homepage redirect, H1 matches registry title",
+      "recheck_by": "2027-01-12"
+    },
+    {
+      "book_id": "the-no-you-keep",
+      "title": "The No You Keep",
+      "slug": "the-no-you-keep",
+      "status": "active",
+      "verified_at": "2026-12-13",
+      "source": "live click-verify 2026-12-13 (BOOK_PAGE_LIVE_CHECK_2026-12-13.md): page opens, no homepage redirect, H1 matches registry title",
+      "recheck_by": "2027-01-12"
+    },
+    {
+      "book_id": "the-winning-illusion",
+      "title": "The Winning Illusion",
+      "slug": "the-winning-illusion",
+      "status": "held",
+      "hold_reason": "lottery_theme",
+      "verified_at": "2026-12-13",
+      "source": "content_bank.json /books/ links + website lib/books.ts (held, not click-verified for posting)",
+      "recheck_by": "2027-01-12"
+    },
+    {
+      "book_id": "think-like-a-stoic",
+      "title": "Think Like a Stoic, Live Like One",
+      "slug": "think-like-a-stoic",
+      "status": "active",
+      "verified_at": "2026-12-13",
+      "source": "live click-verify 2026-12-13 (BOOK_PAGE_LIVE_CHECK_2026-12-13.md): page opens, no homepage redirect, H1 matches registry title",
+      "recheck_by": "2027-01-12"
+    },
+    {
+      "book_id": "the-last-thirty-four-seconds",
+      "title": "The Last Thirty-Four Seconds",
+      "slug": "the-last-thirty-four-seconds",
+      "status": "active",
+      "verified_at": "2026-12-13",
+      "source": "live click-verify 2026-12-13 (BOOK_PAGE_LIVE_CHECK_2026-12-13.md): page opens, no homepage redirect, H1 matches registry title",
+      "recheck_by": "2027-01-12"
+    },
+    {
+      "book_id": "cracking-the-baccarat-code",
+      "title": "Cracking the Baccarat Code",
+      "slug": "cracking-the-baccarat-code",
+      "status": "held",
+      "hold_reason": "gambling_theme",
+      "verified_at": "2026-12-13",
+      "source": "content_bank.json /books/ links + website lib/books.ts (held, not click-verified for posting)",
+      "recheck_by": "2027-01-12"
+    }
+  ],
+  "books_index_verified": {
+    "url": "https://www.kalannestudio.com/books",
+    "title": "All Ebooks — The Kalanne Library",
+    "verified_at": "2026-12-13",
+    "recheck_by": "2027-01-12",
+    "evidence_ref": "BOOK_PAGE_LIVE_CHECK_2026-12-13.md"
+  }
+}
