@@ -154,6 +154,25 @@ class StrictParsingTests(Round4Case):
         self.assertEqual(alive(
             "https://www.youtube.com/@leinguyenpei",
             title="Here and Now #shorts"), "alive")
+        # Real oEmbed shape 2026-12-13: '<Song> | Alexia Le
+        # #Shorts', author_name 'Alexia' — alive on right channel.
+        self.assertEqual(alive(
+            "https://www.youtube.com/@leinguyenpei",
+            title="Here and Now | Alexia Le #Shorts"), "alive")
+        # Same title shape on a stranger's channel: still dead.
+        self.assertEqual(alive(
+            "https://www.youtube.com/@other",
+            title="Here and Now | Alexia Le #Shorts"), "dead")
+        # Right channel, different song before the '|': unverifiable.
+        self.assertEqual(alive(
+            "https://www.youtube.com/@leinguyenpei",
+            title="Another Song | Alexia Le #Shorts"),
+            "unverifiable")
+        # Bank title only in the suffix segment does not count.
+        self.assertEqual(alive(
+            "https://www.youtube.com/@leinguyenpei",
+            title="Alexia Le | Here and Now #Shorts"),
+            "unverifiable")
 
     def test_split_atomic_overflow_fails(self):
         with self.assertRaises(ValueError):

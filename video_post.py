@@ -745,11 +745,22 @@ def _author_url_ok(author_url: str) -> bool:
 
 
 def _title_matches(expected: str | None, actual: str | None) -> bool:
+    """Bank title vs real oEmbed title. Real Shorts are titled
+    '<Song> | Alexia Le #Shorts' (verified 2026-12-13 on EN
+    sdaWGABHBMU and VI Frx9fPh5xNw; author_name is just 'Alexia',
+    author_url is @leinguyenpei). Accept the exact title, or the
+    bank title as the first '|' segment. A different first segment
+    still fails, and author_url strictness is unchanged, so a
+    stranger's video gains nothing from this."""
     if not expected:
         return True
     clean = lambda t: _normalize_title(
         re.sub(r"#\w+", " ", t or ""))
-    return clean(expected) == clean(actual)
+    if clean(expected) == clean(actual):
+        return True
+    first_segment = (actual or "").split("|", 1)[0]
+    return "|" in (actual or "") and \
+        clean(expected) == clean(first_segment)
 
 
 def check_alive(video_id: str, fetcher=real_oembed_fetch,
