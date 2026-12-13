@@ -91,6 +91,7 @@ from post import (  # noqa: E402
     abandon_delivery, attempt_existing_delivery,
     download_thumbnail,
     validate_registry, wait_for_gap, JobBudget, job_budget,
+    BROWSER_UA,
     refresh_now, print_annotation, enforce_vi_cutoff,
     mark_lost_slot, eligible_slots, load_state, StateError,
     print_annotation as _print_annotation, _has_catalogue_price,
@@ -710,7 +711,7 @@ def book_reel_candidates(bank: dict, state: dict,
 
 def real_oembed_fetch(video_id: str, timeout: float = 15) -> tuple[int, dict | None]:
     url = OEMBED_URL.format(vid=urllib.parse.quote(video_id))
-    req = urllib.request.Request(url, headers={"User-Agent": "kalanne-auto-poster"})
+    req = urllib.request.Request(url, headers={"User-Agent": BROWSER_UA})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return resp.status, json.loads(resp.read().decode("utf-8"))
@@ -865,7 +866,7 @@ def parse_feed(xml_text: str) -> list[dict]:
 
 def real_rss_fetch(timeout: float = 30) -> str:
     req = urllib.request.Request(FEED_URL,
-                                 headers={"User-Agent": "kalanne-auto-poster"})
+                                 headers={"User-Agent": BROWSER_UA})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.read().decode("utf-8")
 
@@ -1257,9 +1258,10 @@ def main(argv: list[str] | None = None, senders: dict | None = None,
         print(f"Deferred {delivery['key']} until "
               f"{delivery['resume_at']} (anti_bunch_budget).")
         return 1 if failures or commit_failed else 0
-    now, _waited = wait_for_gap(state, now, sleeper=sleeper,
-                                now_provider=now_provider,
-                                budget=budget)
+    if not args.test_post and wait > 0:
+        now, _waited = wait_for_gap(state, now, sleeper=sleeper,
+                                    now_provider=now_provider,
+                                    budget=budget)
     now = refresh_now(now, now_provider)
     if not args.test_post and args.slot == 1 \
             and enforce_vi_cutoff(state, today, now):

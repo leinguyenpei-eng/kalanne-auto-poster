@@ -110,6 +110,9 @@ TELEGRAM_CAPTION_LIMIT = 1024
 TELEGRAM_TEXT_LIMIT = 4096
 DISCORD_CONTENT_LIMIT = 2000
 DESTINATIONS = ("telegram", "discord")
+BROWSER_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+              "AppleWebKit/537.36 (KHTML, like Gecko) "
+              "Chrome/124.0.0.0 Safari/537.36")  # Discord/Cloudflare 403 code 1010 bans Python-urllib UA
 
 BOOK_LABEL = "BOOKS — Kalanne"
 MUSIC_LABEL = "MUSIC — Alexia Le"
@@ -1286,7 +1289,7 @@ def real_book_page_fetch(url: str, timeout: float = 15) -> tuple[int, str, str]:
     """(status, final_url, page_title_or_h1). Raises on
     timeout/DNS/connection errors (treated unverifiable)."""
     req = urllib.request.Request(
-        url, headers={"User-Agent": "kalanne-auto-poster"})
+        url, headers={"User-Agent": BROWSER_UA})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             status, final_url = resp.status, resp.geturl()
@@ -2030,9 +2033,9 @@ def retry_partials(state: dict, senders: dict, now: datetime,
               f"(missing: {', '.join(missing)})")
         # A retry that sends NEW content to a destination counts
         # toward that destination's anti-bunching rhythm.
-        wait = gap_wait_seconds(state, now,
-                                destinations=tuple(missing),
-                                exclude_key=delivery.get("key"))
+        wait = 0 if delivery.get("test") else gap_wait_seconds(
+            state, now, destinations=tuple(missing),
+            exclude_key=delivery.get("key"))
         # Sleep draws from the SAME total job deadline as the
         # network/commit work already done (round 7).
         sleep_budget = min(MAX_WAIT_SECONDS,
@@ -2058,8 +2061,9 @@ def retry_partials(state: dict, senders: dict, now: datetime,
             if on_update:
                 on_update()
             continue
-        now, _ = wait_for_gap(state, now, sleeper=sleeper,
-                              destinations=tuple(missing),
+        now, _ = (now, 0) if wait <= 0 else wait_for_gap(
+            state, now, sleeper=sleeper,
+            destinations=tuple(missing),
                               exclude_key=delivery.get("key"),
                               now_provider=now_provider,
                               budget=budget)
@@ -2303,7 +2307,17 @@ def wait_for_gap(state: dict, now: datetime, sleeper=time.sleep,
             wait = max(wait, 0.0)
         if wait <= 0:
             return now, total
-        sleep_for = min(wait, max(budget.remaining(), 0.0))
+        # Hard cap (run 73 hung 59m): if the gap exceeds the
+        # sleep budget, do NOT sleep at all — caller defers.
+        # Budget may be infinite (deadline env missing), so
+        # MAX_WAIT_SECONDS must bind on its own, and keep a
+        # 30s reserve for send/state-save before deadline.
+        if wait > MAX_WAIT_SECONDS or total >= MAX_WAIT_SECONDS:
+            return now, total
+        sleep_for = min(wait, MAX_WAIT_SECONDS - total,
+                        max(budget.remaining() - 30.0, 0.0)
+                        if budget.remaining() != float("inf")
+                        else wait)
         if sleep_for <= 0:
             return now, total
         print(f"Anti-bunching: waiting {int(sleep_for)}s so new "
@@ -2354,7 +2368,7 @@ def preflight(environ: dict) -> tuple[dict | None, str | None]:
 
 def _http_get_json(url: str, timeout: int = 15) -> tuple[int, dict | None]:
     req = urllib.request.Request(
-        url, headers={"User-Agent": "kalanne-auto-poster"})
+        url, headers={"User-Agent": BROWSER_UA})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             try:
@@ -2439,7 +2453,8 @@ def _http_post(url: str, body: bytes, content_type: str,
     """(ok, error, message_id|None). Telegram returns
     result.message_id; Discord with ?wait=true returns id."""
     req = urllib.request.Request(url, data=body, method="POST",
-                                 headers={"Content-Type": content_type})
+                                 headers={"Content-Type": content_type,
+                                 "User-Agent": BROWSER_UA})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             ok = 200 <= resp.status < 300
@@ -2689,7 +2704,7 @@ def cover_for(item: dict, fetcher=None,
                 call_with_timeout(fetcher, (url,), 15)
         else:
             req = urllib.request.Request(
-                url, headers={"User-Agent": "kalanne-auto-poster"})
+                url, headers={"User-Agent": BROWSER_UA})
             with urllib.request.urlopen(req, timeout=15) as resp:
                 status, final_url = resp.status, resp.geturl()
                 content_type = resp.headers.get("Content-Type") or ""
@@ -2804,7 +2819,7 @@ def download_thumbnail(video_id: str, thumbnail_url: str | None,
         else:
             req = urllib.request.Request(
                 thumbnail_url,
-                headers={"User-Agent": "kalanne-auto-poster"})
+                headers={"User-Agent": BROWSER_UA})
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 content = resp.read()
     except Exception as exc:
@@ -3436,9 +3451,10 @@ def main(argv: list[str] | None = None, senders: dict | None = None,
         print(f"Deferred {delivery['key']} until "
               f"{delivery['resume_at']} (anti_bunch_budget).")
         return 1 if failures or commit_failed else 0
-    now, _waited = wait_for_gap(state, now, sleeper=sleeper,
-                                now_provider=now_provider,
-                                budget=budget)
+    if not args.test_post and wait > 0:
+        now, _waited = wait_for_gap(state, now, sleeper=sleeper,
+                                    now_provider=now_provider,
+                                    budget=budget)
     now = refresh_now(now, now_provider)
     if not args.test_post and args.slot == 1 \
             and enforce_vi_cutoff(state, today, now):

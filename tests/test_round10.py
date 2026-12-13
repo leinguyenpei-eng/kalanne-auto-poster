@@ -216,5 +216,35 @@ class WeeklyYouTubeAnalyticsTests(unittest.TestCase):
         self.assertIn("pilot day 5", readme)
 
 
+class DiscordUaAndGapCapTests(unittest.TestCase):
+    def test_browser_ua_on_all_requests(self):
+        self.assertIn("Mozilla/5.0", post.BROWSER_UA)
+        for name in ("post.py", "video_post.py"):
+            src = open(os.path.join(ROOT, name), encoding="utf-8").read()
+            self.assertNotIn('"kalanne-auto-poster"', src)
+        # _http_post (Discord webhook POST) carries the UA.
+        src = open(os.path.join(ROOT, "post.py"), encoding="utf-8").read()
+        self.assertIn('"User-Agent": BROWSER_UA', src)
+
+    def test_wait_for_gap_never_sleeps_past_cap_or_budget(self):
+        state = post.empty_state()
+        now = datetime(2026, 12, 13, 15, 0, tzinfo=CHICAGO)
+        d = post.create_delivery(state, day=now.date(), slot=4,
+                                 kind="book_reel", item_id="x",
+                                 text="x", now=now)
+        for dest in d["destinations"].values():
+            dest.update(status="sent", at=now.isoformat())
+        waits = []
+        # 59m gap, infinite budget (deadline env missing): no sleep.
+        _, waited = post.wait_for_gap(
+            state, now + timedelta(minutes=1), sleeper=waits.append)
+        self.assertEqual((waits, waited), ([], 0.0))
+        # 5m gap but only 60s budget: sleep <= budget-30 reserve.
+        _, waited = post.wait_for_gap(
+            state, now + timedelta(minutes=55), sleeper=waits.append,
+            budget=post.JobBudget(60))
+        self.assertLessEqual(waited, 30.0)
+
+
 if __name__ == "__main__":
     unittest.main()

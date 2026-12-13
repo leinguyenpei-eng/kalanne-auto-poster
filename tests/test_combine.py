@@ -778,16 +778,17 @@ class Round2Tests(CombineTestCase):
         effective, waited = post.wait_for_gap(
             state, NOW + timedelta(minutes=10),
             sleeper=waits.append)
-        self.assertEqual(waits, [3000.0])
-        self.assertEqual(waited, 3000.0)
-        self.assertEqual(effective, NOW + timedelta(minutes=60))
+        # Run-73 fix: gap > MAX_WAIT never sleeps (caller defers).
+        self.assertEqual(waits, [])
+        self.assertEqual(waited, 0.0)
+        self.assertEqual(effective, NOW + timedelta(minutes=10))
         # No wait when the gap already passed / no prior delivery.
         self.assertEqual(post.wait_for_gap(
             state, NOW + timedelta(minutes=61),
             sleeper=waits.append)[1], 0.0)
         self.assertEqual(post.wait_for_gap(
             post.empty_state(), NOW, sleeper=waits.append)[1], 0.0)
-        self.assertEqual(len(waits), 1)
+        self.assertEqual(len(waits), 0)
 
     def test_new_delivery_waits_in_main_retry_exempt(self):
         senders = fake_senders()
