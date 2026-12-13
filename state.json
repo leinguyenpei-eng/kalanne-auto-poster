@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-13T15:38:49-06:00",
+  "last_run": "2026-12-13T15:44:26-06:00",
   "posted": [
     {
       "id": "k001",
@@ -527,7 +527,7 @@
       "scheduled_for": "2026-12-13T15:38:41-06:00",
       "delay_minutes": 0,
       "created_at": "2026-12-13T15:38:43-06:00",
-      "updated_at": "2026-12-13T15:38:48-06:00",
+      "updated_at": "2026-12-13T15:44:26-06:00",
       "destinations": {
         "telegram": {
           "status": "sent",
@@ -545,8 +545,8 @@
         },
         "discord": {
           "status": "failed",
-          "attempts": 1,
-          "at": "2026-12-13T15:38:48-06:00",
+          "attempts": 2,
+          "at": "2026-12-13T15:44:26-06:00",
           "error": "HTTP 403 error code: 1010\n",
           "parts": {
             "sent": [],
