@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-13T16:47:36-06:00",
+  "last_run": "2026-12-13T16:47:38-06:00",
   "posted": [
     {
       "id": "k001",
@@ -691,6 +691,47 @@
       },
       "attachment": "/home/runner/work/kalanne-auto-poster/kalanne-auto-poster/posters/generated/k087.jpg",
       "legacy_recorded": true
+    },
+    {
+      "key": "2026-12-13:test:book_reel:Y7wvu7UklPs",
+      "date": "2026-12-13",
+      "slot": 0,
+      "kind": "book_reel",
+      "item_id": "Y7wvu7UklPs",
+      "lang": null,
+      "text": "BOOKS — Kalanne\n\nBurned Out and Still Standing\n\nHigh-functioning burnout: when you still look fine\n\nBook Reel — watch on YouTube\nhttps://youtube.com/shorts/Y7wvu7UklPs\n\nRead: https://www.kalannestudio.com/books/burned-out-and-still-standing?utm_source=dt&utm_medium=auto&utm_content=Y7wvu7UklPs\nYouTube: https://www.youtube.com/@leinguyenpei",
+      "text_hash": "1fa761ea23b4bb1da64730d792e20c3c89aec3c3285017b1ee23f291f27518ee",
+      "fallback_for": null,
+      "book_id": "burned-out-and-still-standing",
+      "test": true,
+      "lost_slot_recovered": false,
+      "resume_at": null,
+      "defer_reason": null,
+      "status": "partial",
+      "scheduled_for": "2026-12-13T16:47:33-06:00",
+      "delay_minutes": 0,
+      "created_at": "2026-12-13T16:47:38-06:00",
+      "updated_at": "2026-12-13T16:47:38-06:00",
+      "destinations": {
+        "telegram": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        },
+        "discord": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        }
+      }
     }
   ],
   "dead_videos": [],
