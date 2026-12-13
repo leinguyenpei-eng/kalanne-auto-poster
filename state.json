@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-13T16:49:52-06:00",
+  "last_run": "2026-12-13T16:49:55-06:00",
   "posted": [
     {
       "id": "k001",
@@ -814,6 +814,47 @@
       },
       "attachment": "/home/runner/work/kalanne-auto-poster/kalanne-auto-poster/posters/generated/k083.jpg",
       "legacy_recorded": true
+    },
+    {
+      "key": "2026-12-13:test:book:k086",
+      "date": "2026-12-13",
+      "slot": 0,
+      "kind": "book",
+      "item_id": "k086",
+      "lang": null,
+      "text": "BOOKS — Kalanne\n\nBurned Out and Still Standing\n\nOne sick horse, and the whole stable stops eating. Sunday afternoon is the worst part of the week? That is a signal, not a mood. A companion, not medical advice. Vietnamese proverb: “Một con ngựa đau, cả tàu bỏ cỏ”.\n\nRead: https://www.kalannestudio.com/books/burned-out-and-still-standing?utm_source=dt&utm_medium=auto&utm_content=k086\nYouTube: https://www.youtube.com/@leinguyenpei",
+      "text_hash": "72349b34a86507b3c9d4c6daf01c107b2a4841c191c6c28d5ba957ee86f673e2",
+      "fallback_for": "video",
+      "book_id": "burned-out-and-still-standing",
+      "test": true,
+      "lost_slot_recovered": false,
+      "resume_at": null,
+      "defer_reason": null,
+      "status": "partial",
+      "scheduled_for": "2026-12-13T16:49:54-06:00",
+      "delay_minutes": 0,
+      "created_at": "2026-12-13T16:49:55-06:00",
+      "updated_at": "2026-12-13T16:49:55-06:00",
+      "destinations": {
+        "telegram": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        },
+        "discord": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        }
+      }
     }
   ],
   "dead_videos": [],
