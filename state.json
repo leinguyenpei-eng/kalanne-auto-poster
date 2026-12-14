@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-14T14:10:09-06:00",
+  "last_run": "2026-12-14T14:10:13-06:00",
   "posted": [
     {
       "id": "k001",
@@ -999,6 +999,47 @@
       "thumbnail_url": "https://i.ytimg.com/vi/Frx9fPh5xNw/hq2.jpg",
       "attachment": "/home/runner/work/kalanne-auto-poster/kalanne-auto-poster/assets/thumbnails/Frx9fPh5xNw.jpg",
       "legacy_recorded": true
+    },
+    {
+      "key": "2026-12-14:slot2:book:k092",
+      "date": "2026-12-14",
+      "slot": 2,
+      "kind": "book",
+      "item_id": "k092",
+      "lang": null,
+      "text": "BOOKS — Kalanne\n\nThe Three Non-Negotiables\n\nHands work, mouth eats. Good at what you do, income stuck for two years? The problem may be focus, not talent. No income promised. Vietnamese proverb: “Tay làm hàm nhai”.\n\nRead: https://www.kalannestudio.com/books/the-three-non-negotiables?utm_source=dt&utm_medium=auto&utm_content=k092\nYouTube: https://www.youtube.com/@leinguyenpei",
+      "text_hash": "cf1127516fad7f1ec9e1b886e383607b226f3d4f0922fb7286512b4998a1ed85",
+      "fallback_for": null,
+      "book_id": "the-three-non-negotiables",
+      "test": false,
+      "lost_slot_recovered": true,
+      "resume_at": null,
+      "defer_reason": null,
+      "status": "partial",
+      "scheduled_for": "2026-12-14T09:37:00-06:00",
+      "delay_minutes": 273,
+      "created_at": "2026-12-14T14:10:13-06:00",
+      "updated_at": "2026-12-14T14:10:13-06:00",
+      "destinations": {
+        "telegram": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        },
+        "discord": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        }
+      }
     }
   ],
   "dead_videos": [],
