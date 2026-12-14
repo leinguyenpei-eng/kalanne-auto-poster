@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-14T15:18:34-06:00",
+  "last_run": "2026-12-14T15:18:35-06:00",
   "posted": [
     {
       "id": "k001",
@@ -1080,7 +1080,7 @@
       "scheduled_for": "2026-12-14T12:07:00-06:00",
       "delay_minutes": 123,
       "created_at": "2026-12-14T14:10:30-06:00",
-      "updated_at": "2026-12-14T15:18:34-06:00",
+      "updated_at": "2026-12-14T15:18:35-06:00",
       "destinations": {
         "telegram": {
           "status": "sent",
@@ -1097,7 +1097,7 @@
           }
         },
         "discord": {
-          "status": "pending",
+          "status": "sent",
           "attempts": 1,
           "at": "2026-12-14T15:18:32-06:00",
           "error": null,
