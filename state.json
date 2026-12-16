@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-15T20:58:40-06:00",
+  "last_run": "2026-12-16T08:10:32-06:00",
   "posted": [
     {
       "id": "k001",
@@ -1682,6 +1682,21 @@
       "at": "2026-12-15T18:18:10-06:00",
       "kind": "lost_slot",
       "detail": "2026-12-15:slot1 lost: Vietnamese slot incomplete past 11:00 CST cutoff; not recovered"
+    },
+    {
+      "at": "2026-12-16T08:10:32-06:00",
+      "kind": "lost_slot",
+      "detail": "2026-12-15:slot4 lost: incomplete/missing at day audit; not recovered next day; not recovered"
+    },
+    {
+      "at": "2026-12-16T08:10:32-06:00",
+      "kind": "lost_slot",
+      "detail": "2026-12-15:slot5 lost: incomplete/missing at day audit; not recovered next day; not recovered"
+    },
+    {
+      "at": "2026-12-16T08:10:32-06:00",
+      "kind": "heartbeat",
+      "detail": "heartbeat 2026-12-15: 2/5 distinct eligible slots complete by 23:00 Chicago"
     }
   ],
   "lost_slots": [
@@ -1712,10 +1727,24 @@
       "slot": 1,
       "reason": "Vietnamese slot incomplete past 11:00 CST cutoff",
       "marked_at": "2026-12-15T18:18:10-06:00"
+    },
+    {
+      "key": "2026-12-15:slot4",
+      "date": "2026-12-15",
+      "slot": 4,
+      "reason": "incomplete/missing at day audit; not recovered next day",
+      "marked_at": "2026-12-16T08:10:32-06:00"
+    },
+    {
+      "key": "2026-12-15:slot5",
+      "date": "2026-12-15",
+      "slot": 5,
+      "reason": "incomplete/missing at day audit; not recovered next day",
+      "marked_at": "2026-12-16T08:10:32-06:00"
     }
   ],
   "slot_backoff": {},
   "go_live_date": "2026-12-14",
   "go_live_at": "2026-12-14T03:40:50-06:00",
-  "last_audit_date": "2026-12-14"
+  "last_audit_date": "2026-12-15"
 }
