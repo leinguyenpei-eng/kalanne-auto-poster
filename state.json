@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-15T18:18:22-06:00",
+  "last_run": "2026-12-15T18:18:24-06:00",
   "posted": [
     {
       "id": "k001",
@@ -1183,7 +1183,7 @@
       "scheduled_for": "2026-12-15T09:37:00-06:00",
       "delay_minutes": 521,
       "created_at": "2026-12-15T18:18:18-06:00",
-      "updated_at": "2026-12-15T18:18:22-06:00",
+      "updated_at": "2026-12-15T18:18:24-06:00",
       "destinations": {
         "telegram": {
           "status": "sent",
@@ -1201,11 +1201,16 @@
         },
         "discord": {
           "status": "pending",
-          "attempts": 0,
-          "at": null,
+          "attempts": 1,
+          "at": "2026-12-15T18:18:23-06:00",
           "error": null,
           "parts": {
-            "sent": []
+            "sent": [
+              "chunk:0"
+            ],
+            "message_ids": {
+              "chunk:0": "1582552438790160525"
+            }
           }
         }
       },
