@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-16T08:10:44-06:00",
+  "last_run": "2026-12-16T08:10:45-06:00",
   "posted": [
     {
       "id": "k001",
@@ -1347,6 +1347,47 @@
       "delay_minutes": 72,
       "created_at": "2026-12-15T18:18:36-06:00",
       "updated_at": "2026-12-15T18:18:36-06:00",
+      "destinations": {
+        "telegram": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        },
+        "discord": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        }
+      }
+    },
+    {
+      "key": "2026-12-16:slot1:music:NNgg44V2ErE",
+      "date": "2026-12-16",
+      "slot": 1,
+      "kind": "music",
+      "item_id": "NNgg44V2ErE",
+      "lang": "vi",
+      "text": "MUSIC — Alexia Le\n\nTỉnh Mộng\n“Sự thay đổi của anh, làm em giật mình tỉnh mộng”\n\nBấm nghe, để câu hát ở lại.\nhttps://youtube.com/shorts/NNgg44V2ErE\n\nSách: Thư viện Kalanne — https://www.kalannestudio.com/books?utm_source=dt&utm_medium=auto&utm_content=NNgg44V2ErE\nYouTube: https://www.youtube.com/@leinguyenpei",
+      "text_hash": "9356dc46b8ebd21a3abecb521dbc982253fe57581ce648869b2fe73fe32de421",
+      "fallback_for": null,
+      "book_id": null,
+      "test": false,
+      "lost_slot_recovered": true,
+      "resume_at": null,
+      "defer_reason": null,
+      "status": "partial",
+      "scheduled_for": "2026-12-16T06:37:00-06:00",
+      "delay_minutes": 94,
+      "created_at": "2026-12-16T08:10:45-06:00",
+      "updated_at": "2026-12-16T08:10:45-06:00",
       "destinations": {
         "telegram": {
           "status": "pending",
