@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-15T20:58:34-06:00",
+  "last_run": "2026-12-15T20:58:35-06:00",
   "posted": [
     {
       "id": "k001",
@@ -589,6 +589,14 @@
     {
       "id": "L6g5hvYqq_E",
       "date": "2026-12-14",
+      "destinations": [
+        "telegram",
+        "discord"
+      ]
+    },
+    {
+      "id": "zq5lPT4Z5OE",
+      "date": "2026-12-15",
       "destinations": [
         "telegram",
         "discord"
@@ -1240,7 +1248,7 @@
       "lost_slot_recovered": true,
       "resume_at": "2026-12-15T19:18:23-06:00",
       "defer_reason": "anti_bunch_budget",
-      "status": "partial",
+      "status": "complete",
       "scheduled_for": "2026-12-15T12:07:00-06:00",
       "delay_minutes": 371,
       "created_at": "2026-12-15T18:18:31-06:00",
@@ -1275,7 +1283,8 @@
           }
         }
       },
-      "thumbnail_url": "https://i.ytimg.com/vi/zq5lPT4Z5OE/hq2.jpg"
+      "thumbnail_url": "https://i.ytimg.com/vi/zq5lPT4Z5OE/hq2.jpg",
+      "legacy_recorded": true
     },
     {
       "key": "2026-12-15:slot4:book:k109",
