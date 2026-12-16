@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-15T18:18:34-06:00",
+  "last_run": "2026-12-15T18:18:36-06:00",
   "posted": [
     {
       "id": "k001",
@@ -1287,6 +1287,47 @@
       "delay_minutes": 222,
       "created_at": "2026-12-15T18:18:34-06:00",
       "updated_at": "2026-12-15T18:18:34-06:00",
+      "destinations": {
+        "telegram": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        },
+        "discord": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        }
+      }
+    },
+    {
+      "key": "2026-12-15:slot5:book:k060",
+      "date": "2026-12-15",
+      "slot": 5,
+      "kind": "book",
+      "item_id": "k060",
+      "lang": null,
+      "text": "BOOKS — Kalanne\n\nBurned Out and Still Standing\n\nAfter the hardest time comes the turn for the better. A companion, not medical advice. Vietnamese proverb: “Hết cơn bĩ cực tới hồi thái lai”.\n\nRead: https://www.kalannestudio.com/books/burned-out-and-still-standing?utm_source=dt&utm_medium=auto&utm_content=k060\nYouTube: https://www.youtube.com/@leinguyenpei",
+      "text_hash": "d30755aa2e4cbf2f4d2621a9740e75572e987a26f9c72a95c3f5eb941d2abb17",
+      "fallback_for": null,
+      "book_id": "burned-out-and-still-standing",
+      "test": false,
+      "lost_slot_recovered": true,
+      "resume_at": "2026-12-15T19:18:23-06:00",
+      "defer_reason": "anti_bunch_budget",
+      "status": "deferred",
+      "scheduled_for": "2026-12-15T17:07:00-06:00",
+      "delay_minutes": 72,
+      "created_at": "2026-12-15T18:18:36-06:00",
+      "updated_at": "2026-12-15T18:18:36-06:00",
       "destinations": {
         "telegram": {
           "status": "pending",
