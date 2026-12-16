@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-16T13:41:36-06:00",
+  "last_run": "2026-12-16T13:41:39-06:00",
   "posted": [
     {
       "id": "k001",
@@ -1429,6 +1429,47 @@
       "thumbnail_url": "https://i.ytimg.com/vi/NNgg44V2ErE/hq2.jpg",
       "attachment": "/home/runner/work/kalanne-auto-poster/kalanne-auto-poster/assets/thumbnails/NNgg44V2ErE.jpg",
       "legacy_recorded": true
+    },
+    {
+      "key": "2026-12-16:slot2:book:k166",
+      "date": "2026-12-16",
+      "slot": 2,
+      "kind": "book",
+      "item_id": "k166",
+      "lang": null,
+      "text": "BOOKS — Kalanne\n\nThe Mindset You Inherited\n\nRespect the old, and old age will bless you with years. Vietnamese proverb: “Kính già, già để tuổi cho”.\n\nRead: https://www.kalannestudio.com/books/the-mindset-you-inherited?utm_source=dt&utm_medium=auto&utm_content=k166\nYouTube: https://www.youtube.com/@leinguyenpei",
+      "text_hash": "834c7acf751131255f51344ba2aa52f31a488aee77053d27e63359af62de0db8",
+      "fallback_for": null,
+      "book_id": "the-mindset-you-inherited",
+      "test": false,
+      "lost_slot_recovered": true,
+      "resume_at": null,
+      "defer_reason": null,
+      "status": "partial",
+      "scheduled_for": "2026-12-16T09:37:00-06:00",
+      "delay_minutes": 245,
+      "created_at": "2026-12-16T13:41:39-06:00",
+      "updated_at": "2026-12-16T13:41:39-06:00",
+      "destinations": {
+        "telegram": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        },
+        "discord": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        }
+      }
     }
   ],
   "dead_videos": [],
