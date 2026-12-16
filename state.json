@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-15T18:18:15-06:00",
+  "last_run": "2026-12-15T18:18:18-06:00",
   "posted": [
     {
       "id": "k001",
@@ -1163,6 +1163,47 @@
         }
       },
       "thumbnail_url": "https://i.ytimg.com/vi/R7hwthQ5gTY/hq2.jpg"
+    },
+    {
+      "key": "2026-12-15:slot2:book:k112",
+      "date": "2026-12-15",
+      "slot": 2,
+      "kind": "book",
+      "item_id": "k112",
+      "lang": null,
+      "text": "BOOKS — Kalanne\n\nThe Last Thirty-Four Seconds\n\nCarefulness brings no worry. The most trusted machine in the world — and the risks that give no warning. Vietnamese proverb: “Cẩn tắc vô ưu”.\n\nRead: https://www.kalannestudio.com/books/the-last-thirty-four-seconds?utm_source=dt&utm_medium=auto&utm_content=k112\nYouTube: https://www.youtube.com/@leinguyenpei",
+      "text_hash": "2eae4c08539d9ee7cd5fa8cb77ae26b288d13b94313476335da995328eb6c88f",
+      "fallback_for": null,
+      "book_id": "the-last-thirty-four-seconds",
+      "test": false,
+      "lost_slot_recovered": true,
+      "resume_at": null,
+      "defer_reason": null,
+      "status": "partial",
+      "scheduled_for": "2026-12-15T09:37:00-06:00",
+      "delay_minutes": 521,
+      "created_at": "2026-12-15T18:18:18-06:00",
+      "updated_at": "2026-12-15T18:18:18-06:00",
+      "destinations": {
+        "telegram": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        },
+        "discord": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        }
+      }
     }
   ],
   "dead_videos": [],
