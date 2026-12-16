@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-16T13:41:53-06:00",
+  "last_run": "2026-12-16T13:41:55-06:00",
   "posted": [
     {
       "id": "k001",
@@ -1490,6 +1490,48 @@
       },
       "attachment": "/home/runner/work/kalanne-auto-poster/kalanne-auto-poster/posters/generated/k166.jpg",
       "legacy_recorded": true
+    },
+    {
+      "key": "2026-12-16:slot3:music:ITOPtf5RBoM",
+      "date": "2026-12-16",
+      "slot": 3,
+      "kind": "music",
+      "item_id": "ITOPtf5RBoM",
+      "lang": "en",
+      "text": "MUSIC — Alexia Le\n\nAlmost Married\n“The coffee’s cold, the sun is hitting the porch”\n\nPress play, and let it settle.\nhttps://youtube.com/shorts/ITOPtf5RBoM\n\nBooks: Kalanne library — https://www.kalannestudio.com/books?utm_source=dt&utm_medium=auto&utm_content=ITOPtf5RBoM\nYouTube: https://www.youtube.com/@leinguyenpei",
+      "text_hash": "0a709e731b08f33665a7b3e940e642c35b04df4074b99809b9eca6d747b8a886",
+      "fallback_for": null,
+      "book_id": null,
+      "test": false,
+      "lost_slot_recovered": true,
+      "resume_at": "2026-12-16T14:41:45-06:00",
+      "defer_reason": "anti_bunch_budget",
+      "status": "deferred",
+      "scheduled_for": "2026-12-16T12:07:00-06:00",
+      "delay_minutes": 95,
+      "created_at": "2026-12-16T13:41:55-06:00",
+      "updated_at": "2026-12-16T13:41:55-06:00",
+      "destinations": {
+        "telegram": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        },
+        "discord": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        }
+      },
+      "thumbnail_url": "https://i.ytimg.com/vi/ITOPtf5RBoM/hq2.jpg"
     }
   ],
   "dead_videos": [],
