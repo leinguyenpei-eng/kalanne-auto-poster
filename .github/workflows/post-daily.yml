@@ -71,11 +71,11 @@ concurrency:
 jobs:
   post:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - name: Stamp job deadline
         run: |
-          echo "AUTO_POSTER_JOB_DEADLINE_EPOCH=$(( $(date +%s) + 1200 ))" >> "$GITHUB_ENV"
+          echo "AUTO_POSTER_JOB_DEADLINE_EPOCH=$(( $(date +%s) + 2100 ))" >> "$GITHUB_ENV"
       - name: Check out
         uses: actions/checkout@v4
       - name: Set up Python
