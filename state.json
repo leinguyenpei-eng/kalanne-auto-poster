@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-17T17:30:07-06:00",
+  "last_run": "2026-12-17T17:30:09-06:00",
   "posted": [
     {
       "id": "k001",
@@ -1916,6 +1916,47 @@
         }
       },
       "legacy_recorded": true
+    },
+    {
+      "key": "2026-12-17:slot5:book:k070",
+      "date": "2026-12-17",
+      "slot": 5,
+      "kind": "book",
+      "item_id": "k070",
+      "lang": null,
+      "text": "BOOKS — Kalanne\n\nQuietly Rich\n\nSmall savings become great. Money peace is rarely loud. It looks like the same good choice, made again this month. Vietnamese proverb: “Tích tiểu thành đại”.\n\nRead: https://www.kalannestudio.com/books/quietly-rich?utm_source=dt&utm_medium=auto&utm_content=k070\nYouTube: https://www.youtube.com/@leinguyenpei",
+      "text_hash": "e2bed141d8ac5f6be7694a7cb9c26c4353b74db44ac9159ae3b7243d4d8c85d4",
+      "fallback_for": null,
+      "book_id": "quietly-rich",
+      "test": false,
+      "lost_slot_recovered": true,
+      "resume_at": "2026-12-17T18:30:02-06:00",
+      "defer_reason": "anti_bunch_budget",
+      "status": "deferred",
+      "scheduled_for": "2026-12-17T17:07:00-06:00",
+      "delay_minutes": 23,
+      "created_at": "2026-12-17T17:30:09-06:00",
+      "updated_at": "2026-12-17T17:30:09-06:00",
+      "destinations": {
+        "telegram": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        },
+        "discord": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        }
+      }
     }
   ],
   "dead_videos": [],
