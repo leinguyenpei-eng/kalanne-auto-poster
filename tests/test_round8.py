@@ -358,9 +358,12 @@ class BudgetHttpGitTests(unittest.TestCase):
             "state.json", {"AUTO_POSTER_COMMIT_STATE": "1"},
             runner=runner, budget=budget)
         self.assertFalse(ok)  # unpushed: save-state step retries
-        self.assertTrue(all(t is not None and t <= 30
+        # Git gets a 90s floor from the reserve between the
+        # budget deadline and the workflow timeout, so state
+        # recording is never starved by the soft deadline.
+        self.assertTrue(all(t is not None and t <= 90
                             for t in timeouts))
-        self.assertEqual(timeouts[0], 30.0)
+        self.assertEqual(timeouts[0], 90.0)
 
 
 class CheckDueDeadHourTests(unittest.TestCase):
