@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-17T13:55:00-06:00",
+  "last_run": "2026-12-17T13:55:04-06:00",
   "posted": [
     {
       "id": "k001",
@@ -1754,15 +1754,20 @@
       "scheduled_for": "2026-12-17T09:37:00-06:00",
       "delay_minutes": 258,
       "created_at": "2026-12-17T13:55:00-06:00",
-      "updated_at": "2026-12-17T13:55:00-06:00",
+      "updated_at": "2026-12-17T13:55:04-06:00",
       "destinations": {
         "telegram": {
           "status": "pending",
-          "attempts": 0,
-          "at": null,
+          "attempts": 1,
+          "at": "2026-12-17T13:55:02-06:00",
           "error": null,
           "parts": {
-            "sent": []
+            "sent": [
+              "photo_caption"
+            ],
+            "message_ids": {
+              "photo_caption": "93"
+            }
           }
         },
         "discord": {
@@ -1774,7 +1779,8 @@
             "sent": []
           }
         }
-      }
+      },
+      "attachment": "/home/runner/work/kalanne-auto-poster/kalanne-auto-poster/posters/generated/k191.jpg"
     }
   ],
   "dead_videos": [],
