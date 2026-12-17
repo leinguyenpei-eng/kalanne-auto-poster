@@ -16,7 +16,7 @@ marked lost and each day's heartbeat is judged, alerting once
 per slot/day. No post starts 00:00-06:00 Chicago.
 
 One total job budget (workflow deadline epoch stamped at job
-start, capped here at 20 minutes inside the 25-minute timeout)
+start, capped here at 35 minutes inside the 40-minute timeout)
 is shared by audit, existing-drive, slot work, sleeps, network
 and state commits; work that no longer fits defers to the
 next cron. 'Now' is recomputed before each slot/send.
@@ -50,7 +50,7 @@ from post import (  # noqa: E402
     load_state, StateError, abandon_delivery, dead_hour_deferral,
 )
 
-JOB_BUDGET_SECONDS = 20 * 60  # inside the 25-min workflow timeout
+JOB_BUDGET_SECONDS = 35 * 60  # inside the 40-min workflow timeout
 
 
 def slot_kind(day: date, slot: int) -> tuple[str, str]:

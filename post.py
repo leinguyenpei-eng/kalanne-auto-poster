@@ -2452,30 +2452,41 @@ def _http_post(url: str, body: bytes, content_type: str,
                timeout: int = 60) -> tuple[bool, str, str | None]:
     """(ok, error, message_id|None). Telegram returns
     result.message_id; Discord with ?wait=true returns id."""
-    req = urllib.request.Request(url, data=body, method="POST",
-                                 headers={"Content-Type": content_type,
-                                 "User-Agent": BROWSER_UA})
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            ok = 200 <= resp.status < 300
-            message_id = None
-            try:
-                payload = json.loads(
-                    resp.read().decode("utf-8", "replace"))
-                if isinstance(payload, dict):
-                    result = payload.get("result") or payload
-                    if isinstance(result, dict) and result.get("message_id"):
-                        message_id = str(result["message_id"])
-                    elif payload.get("id"):
-                        message_id = str(payload["id"])
-            except (ValueError, UnicodeDecodeError):
-                pass
-            return ok, "" if ok else f"HTTP {resp.status}", message_id
-    except urllib.error.HTTPError as exc:
-        detail = exc.read().decode("utf-8", "replace")[:200]
-        return False, sanitize_error(f"HTTP {exc.code} {detail}"), None
-    except Exception as exc:
-        return False, sanitize_error(f"{type(exc).__name__}: {exc}"), None
+    # Full browser-like headers: Discord sits behind Cloudflare,
+    # which answers bare urllib requests with 403 error 1010.
+    headers = {"Content-Type": content_type,
+               "User-Agent": BROWSER_UA,
+               "Accept": "application/json",
+               "Accept-Language": "en-US,en;q=0.9"}
+    for attempt in (1, 2):
+        req = urllib.request.Request(url, data=body, method="POST",
+                                     headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                ok = 200 <= resp.status < 300
+                message_id = None
+                try:
+                    payload = json.loads(
+                        resp.read().decode("utf-8", "replace"))
+                    if isinstance(payload, dict):
+                        result = payload.get("result") or payload
+                        if isinstance(result, dict) and result.get("message_id"):
+                            message_id = str(result["message_id"])
+                        elif payload.get("id"):
+                            message_id = str(payload["id"])
+                except (ValueError, UnicodeDecodeError):
+                    pass
+                return ok, "" if ok else f"HTTP {resp.status}", message_id
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode("utf-8", "replace")[:200]
+            # Cloudflare 1010 = blocked before reaching Discord,
+            # so one retry cannot double-post.
+            if attempt == 1 and exc.code == 403 and "1010" in detail:
+                time.sleep(5)
+                continue
+            return False, sanitize_error(f"HTTP {exc.code} {detail}"), None
+        except Exception as exc:
+            return False, sanitize_error(f"{type(exc).__name__}: {exc}"), None
 
 
 _FOOTER_BLOCK_RE = re.compile(
@@ -3080,10 +3091,14 @@ def commit_state(state_path: str, environ: dict | None = None,
         # save-state step retries anything left unpushed.
         timeout = None
         if budget is not None:
-            timeout = budget.timeout_for(120, reserve=0.0)
-            if timeout <= 0:
-                raise TimeoutError(
-                    "job budget exhausted before git state commit")
+            # State commit may draw on the reserve between the
+            # budget deadline and the workflow timeout (35-min
+            # budget inside a 40-min job): recording what was
+            # posted outranks the soft deadline, and the hard
+            # job timeout still bounds it. Without this floor a
+            # run that posts right up to the deadline fails with
+            # unpushed state (run #73, Dec 13 2026).
+            timeout = max(budget.timeout_for(120, reserve=0.0), 90.0)
         try:
             params = inspect.signature(runner).parameters
             accepts = "timeout" in params or any(
