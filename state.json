@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-18T17:44:49-06:00",
+  "last_run": "2026-12-18T17:44:51-06:00",
   "posted": [
     {
       "id": "k001",
@@ -2159,6 +2159,48 @@
       },
       "thumbnail_url": "https://i.ytimg.com/vi/VDGMy1yX_PQ/hq2.jpg",
       "legacy_recorded": true
+    },
+    {
+      "key": "2026-12-18:slot4:book_reel:R7hwthQ5gTY",
+      "date": "2026-12-18",
+      "slot": 4,
+      "kind": "book_reel",
+      "item_id": "R7hwthQ5gTY",
+      "lang": null,
+      "text": "BOOKS — Kalanne\n\nBorrowed Death\n\nA Death Cannot Be Cancelled. It Can Only Be Lent.\n\nBook Reel — watch on YouTube\nhttps://youtube.com/shorts/R7hwthQ5gTY\n\nRead: https://www.kalannestudio.com/books/borrowed-death?utm_source=dt&utm_medium=auto&utm_content=R7hwthQ5gTY\nYouTube: https://www.youtube.com/@leinguyenpei",
+      "text_hash": "0290f4beee298e2d0817a2558211f8af025da659305285ba9b26671ee4cf33d1",
+      "fallback_for": null,
+      "book_id": "borrowed-death",
+      "test": false,
+      "lost_slot_recovered": true,
+      "resume_at": "2026-12-18T18:44:40-06:00",
+      "defer_reason": "anti_bunch_budget",
+      "status": "deferred",
+      "scheduled_for": "2026-12-18T14:37:00-06:00",
+      "delay_minutes": 188,
+      "created_at": "2026-12-18T17:44:51-06:00",
+      "updated_at": "2026-12-18T17:44:51-06:00",
+      "destinations": {
+        "telegram": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        },
+        "discord": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        }
+      },
+      "thumbnail_url": "https://i.ytimg.com/vi/R7hwthQ5gTY/hq2.jpg"
     }
   ],
   "dead_videos": [],
