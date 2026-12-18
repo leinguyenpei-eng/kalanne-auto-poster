@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-18T09:41:46-06:00",
+  "last_run": "2026-12-18T09:41:47-06:00",
   "posted": [
     {
       "id": "k001",
@@ -1976,6 +1976,47 @@
         }
       },
       "legacy_recorded": true
+    },
+    {
+      "key": "2026-12-18:slot1:music:Sztbl59o5uU",
+      "date": "2026-12-18",
+      "slot": 1,
+      "kind": "music",
+      "item_id": "Sztbl59o5uU",
+      "lang": "vi",
+      "text": "MUSIC — Alexia Le\n\nKẻ Không Cần Ồn Ào\n“Có những kẻ, họ không cần ồn ào”\n\nBài hát gốc của Alexia Le.\nhttps://youtube.com/shorts/Sztbl59o5uU\n\nSách: Thư viện Kalanne — https://www.kalannestudio.com/books?utm_source=dt&utm_medium=auto&utm_content=Sztbl59o5uU\nYouTube: https://www.youtube.com/@leinguyenpei",
+      "text_hash": "77d52b2cdccfa5da49bfc04160ea943e1a584e82e0eeba62273f2ec5b5f5fe0e",
+      "fallback_for": null,
+      "book_id": null,
+      "test": false,
+      "lost_slot_recovered": true,
+      "resume_at": null,
+      "defer_reason": null,
+      "status": "partial",
+      "scheduled_for": "2026-12-18T06:37:00-06:00",
+      "delay_minutes": 185,
+      "created_at": "2026-12-18T09:41:47-06:00",
+      "updated_at": "2026-12-18T09:41:47-06:00",
+      "destinations": {
+        "telegram": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        },
+        "discord": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        }
+      }
     }
   ],
   "dead_videos": [],
