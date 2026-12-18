@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-18T09:41:57-06:00",
+  "last_run": "2026-12-18T09:41:59-06:00",
   "posted": [
     {
       "id": "k001",
@@ -2038,6 +2038,47 @@
       "thumbnail_url": "https://i.ytimg.com/vi/Sztbl59o5uU/hq2.jpg",
       "attachment": "/home/runner/work/kalanne-auto-poster/kalanne-auto-poster/assets/thumbnails/Sztbl59o5uU.jpg",
       "legacy_recorded": true
+    },
+    {
+      "key": "2026-12-18:slot2:book:k181",
+      "date": "2026-12-18",
+      "slot": 2,
+      "kind": "book",
+      "item_id": "k181",
+      "lang": null,
+      "text": "BOOKS — Kalanne\n\nThink Like a Stoic, Live Like One\n\nIf you know, speak. If you do not, lean on the pillar and listen. Vietnamese proverb: “Biết thì thưa thốt, không biết thì dựa cột mà nghe”.\n\nRead: https://www.kalannestudio.com/books/think-like-a-stoic?utm_source=dt&utm_medium=auto&utm_content=k181\nYouTube: https://www.youtube.com/@leinguyenpei",
+      "text_hash": "b4b07f51a9c1b0fbca64e8c5fcd714d652234487f7c33f971187c72c5efc6a7a",
+      "fallback_for": null,
+      "book_id": "think-like-a-stoic",
+      "test": false,
+      "lost_slot_recovered": true,
+      "resume_at": "2026-12-18T10:41:51-06:00",
+      "defer_reason": "anti_bunch_budget",
+      "status": "deferred",
+      "scheduled_for": "2026-12-18T09:37:00-06:00",
+      "delay_minutes": 5,
+      "created_at": "2026-12-18T09:41:59-06:00",
+      "updated_at": "2026-12-18T09:41:59-06:00",
+      "destinations": {
+        "telegram": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        },
+        "discord": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        }
+      }
     }
   ],
   "dead_videos": [],
