@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-19T15:58:40-06:00",
+  "last_run": "2026-12-19T15:58:43-06:00",
   "posted": [
     {
       "id": "k001",
@@ -2446,6 +2446,47 @@
       "thumbnail_url": "https://i.ytimg.com/vi/L34NBIgaf04/hq2.jpg",
       "attachment": "/home/runner/work/kalanne-auto-poster/kalanne-auto-poster/assets/thumbnails/L34NBIgaf04.jpg",
       "legacy_recorded": true
+    },
+    {
+      "key": "2026-12-19:slot4:book:k074",
+      "date": "2026-12-19",
+      "slot": 4,
+      "kind": "book",
+      "item_id": "k074",
+      "lang": null,
+      "text": "BOOKS — Kalanne\n\nWhen Love Becomes Chains\n\nWater does not fight the stone. It outlasts it. Steady love can feel boring to an anxious system. Boring is not the same as wrong. Vietnamese proverb: “Nước chảy đá mòn”.\n\nRead: https://www.kalannestudio.com/books/when-love-becomes-chains?utm_source=dt&utm_medium=auto&utm_content=k074\nYouTube: https://www.youtube.com/@leinguyenpei",
+      "text_hash": "c924c7c851735aa1befbfe4159f02ecef436e203dd41e3f547224da30eb23dc3",
+      "fallback_for": null,
+      "book_id": "when-love-becomes-chains",
+      "test": false,
+      "lost_slot_recovered": true,
+      "resume_at": null,
+      "defer_reason": null,
+      "status": "partial",
+      "scheduled_for": "2026-12-19T14:37:00-06:00",
+      "delay_minutes": 82,
+      "created_at": "2026-12-19T15:58:43-06:00",
+      "updated_at": "2026-12-19T15:58:43-06:00",
+      "destinations": {
+        "telegram": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        },
+        "discord": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        }
+      }
     }
   ],
   "dead_videos": [],
