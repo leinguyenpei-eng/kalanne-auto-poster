@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-18T20:43:34-06:00",
+  "last_run": "2026-12-18T20:43:36-06:00",
   "posted": [
     {
       "id": "k001",
@@ -2234,7 +2234,7 @@
       "book_id": "burned-out-and-still-standing",
       "test": false,
       "lost_slot_recovered": true,
-      "resume_at": "2026-12-18T18:44:40-06:00",
+      "resume_at": "2026-12-18T21:43:30-06:00",
       "defer_reason": "anti_bunch_budget",
       "status": "deferred",
       "scheduled_for": "2026-12-18T17:07:00-06:00",
