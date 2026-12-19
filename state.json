@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-19T10:23:41-06:00",
+  "last_run": "2026-12-19T10:23:44-06:00",
   "posted": [
     {
       "id": "k001",
@@ -2323,6 +2323,47 @@
       "thumbnail_url": "https://i.ytimg.com/vi/6qc2OH_-rAE/hq2.jpg",
       "attachment": "/home/runner/work/kalanne-auto-poster/kalanne-auto-poster/assets/thumbnails/6qc2OH_-rAE.jpg",
       "legacy_recorded": true
+    },
+    {
+      "key": "2026-12-19:slot2:book:k186",
+      "date": "2026-12-19",
+      "slot": 2,
+      "kind": "book",
+      "item_id": "k186",
+      "lang": null,
+      "text": "BOOKS — Kalanne\n\nThe Woman He Cannot Possess\n\nOne person's face is worth ten faces of wealth. Vietnamese proverb: “Một mặt người bằng mười mặt của”.\n\nRead: https://www.kalannestudio.com/books/the-woman-he-cannot-possess?utm_source=dt&utm_medium=auto&utm_content=k186\nYouTube: https://www.youtube.com/@leinguyenpei",
+      "text_hash": "9a32cb72d3cdcb8c88b5dac0ac1f909468d2cab65b9ba6f11efc0fd9b6dc5b15",
+      "fallback_for": null,
+      "book_id": "the-woman-he-cannot-possess",
+      "test": false,
+      "lost_slot_recovered": true,
+      "resume_at": null,
+      "defer_reason": null,
+      "status": "partial",
+      "scheduled_for": "2026-12-19T09:37:00-06:00",
+      "delay_minutes": 47,
+      "created_at": "2026-12-19T10:23:44-06:00",
+      "updated_at": "2026-12-19T10:23:44-06:00",
+      "destinations": {
+        "telegram": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        },
+        "discord": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        }
+      }
     }
   ],
   "dead_videos": [],
