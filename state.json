@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-19T12:53:37-06:00",
+  "last_run": "2026-12-19T12:53:38-06:00",
   "posted": [
     {
       "id": "k001",
@@ -2384,6 +2384,47 @@
       },
       "attachment": "/home/runner/work/kalanne-auto-poster/kalanne-auto-poster/posters/generated/k186.jpg",
       "legacy_recorded": true
+    },
+    {
+      "key": "2026-12-19:slot3:music:L34NBIgaf04",
+      "date": "2026-12-19",
+      "slot": 3,
+      "kind": "music",
+      "item_id": "L34NBIgaf04",
+      "lang": "en",
+      "text": "MUSIC — Alexia Le\n\nStill The Same Pull\n“We changed our names”\n\nFor a slower minute — press play.\nhttps://youtube.com/shorts/L34NBIgaf04\n\nBooks: Kalanne library — https://www.kalannestudio.com/books?utm_source=dt&utm_medium=auto&utm_content=L34NBIgaf04\nYouTube: https://www.youtube.com/@leinguyenpei",
+      "text_hash": "c440ee96a562093e2b0928c2eb90629f93c94b173be2954947819477ff983ca5",
+      "fallback_for": null,
+      "book_id": null,
+      "test": false,
+      "lost_slot_recovered": true,
+      "resume_at": null,
+      "defer_reason": null,
+      "status": "partial",
+      "scheduled_for": "2026-12-19T12:07:00-06:00",
+      "delay_minutes": 47,
+      "created_at": "2026-12-19T12:53:38-06:00",
+      "updated_at": "2026-12-19T12:53:38-06:00",
+      "destinations": {
+        "telegram": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        },
+        "discord": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        }
+      }
     }
   ],
   "dead_videos": [],
