@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-20T17:39:49-06:00",
+  "last_run": "2026-12-20T17:39:50-06:00",
   "posted": [
     {
       "id": "k001",
@@ -764,6 +764,14 @@
     },
     {
       "id": "NEJ2aRRskDo",
+      "date": "2026-12-20",
+      "destinations": [
+        "telegram",
+        "discord"
+      ]
+    },
+    {
+      "id": "zxCy_zzeUCY",
       "date": "2026-12-20",
       "destinations": [
         "telegram",
@@ -2706,7 +2714,7 @@
       "lost_slot_recovered": true,
       "resume_at": "2026-12-20T15:08:21-06:00",
       "defer_reason": "anti_bunch_budget",
-      "status": "partial",
+      "status": "complete",
       "scheduled_for": "2026-12-20T12:07:00-06:00",
       "delay_minutes": 121,
       "created_at": "2026-12-20T14:08:31-06:00",
@@ -2741,7 +2749,8 @@
           }
         }
       },
-      "thumbnail_url": "https://i.ytimg.com/vi/zxCy_zzeUCY/hq2.jpg"
+      "thumbnail_url": "https://i.ytimg.com/vi/zxCy_zzeUCY/hq2.jpg",
+      "legacy_recorded": true
     }
   ],
   "dead_videos": [],
