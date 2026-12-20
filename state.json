@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-20T10:12:12-06:00",
+  "last_run": "2026-12-20T10:12:13-06:00",
   "posted": [
     {
       "id": "k001",
@@ -2568,6 +2568,47 @@
       },
       "attachment": "/home/runner/work/kalanne-auto-poster/kalanne-auto-poster/posters/generated/k095.jpg",
       "legacy_recorded": true
+    },
+    {
+      "key": "2026-12-20:slot1:music:NEJ2aRRskDo",
+      "date": "2026-12-20",
+      "slot": 1,
+      "kind": "music",
+      "item_id": "NEJ2aRRskDo",
+      "lang": "vi",
+      "text": "MUSIC — Alexia Le\n\nMưa Trên Mái Tôn\n“Mưa rơi trên mái tôn”\n\nNghe khi lòng muốn chậm lại.\nhttps://youtube.com/shorts/NEJ2aRRskDo\n\nSách: Thư viện Kalanne — https://www.kalannestudio.com/books?utm_source=dt&utm_medium=auto&utm_content=NEJ2aRRskDo\nYouTube: https://www.youtube.com/@leinguyenpei",
+      "text_hash": "4d79d9be76a9df66de390b9f63f7e9519e2365759a37e0780e49b206e8e8580f",
+      "fallback_for": null,
+      "book_id": null,
+      "test": false,
+      "lost_slot_recovered": true,
+      "resume_at": null,
+      "defer_reason": null,
+      "status": "partial",
+      "scheduled_for": "2026-12-20T06:37:00-06:00",
+      "delay_minutes": 215,
+      "created_at": "2026-12-20T10:12:13-06:00",
+      "updated_at": "2026-12-20T10:12:13-06:00",
+      "destinations": {
+        "telegram": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        },
+        "discord": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        }
+      }
     }
   ],
   "dead_videos": [],
