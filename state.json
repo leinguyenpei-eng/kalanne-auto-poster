@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-20T20:43:29-06:00",
+  "last_run": "2026-12-21T03:44:58-06:00",
   "posted": [
     {
       "id": "k001",
@@ -3412,6 +3412,16 @@
       "at": "2026-12-19T08:43:19-06:00",
       "kind": "deadline_missed",
       "detail": "2026-12-18:slot5:book:k060 not complete by 23:00 Chicago deadline; abandoned, not recovered next day"
+    },
+    {
+      "at": "2026-12-21T03:44:58-06:00",
+      "kind": "lost_slot",
+      "detail": "2026-12-20:slot5 lost: incomplete/missing at day audit; not recovered next day; not recovered"
+    },
+    {
+      "at": "2026-12-21T03:44:58-06:00",
+      "kind": "heartbeat",
+      "detail": "heartbeat 2026-12-20: 4/5 distinct eligible slots complete by 23:00 Chicago"
     }
   ],
   "lost_slots": [
@@ -3463,10 +3473,17 @@
       "slot": 5,
       "reason": "incomplete/missing at day audit; not recovered next day",
       "marked_at": "2026-12-19T02:40:09-06:00"
+    },
+    {
+      "key": "2026-12-20:slot5",
+      "date": "2026-12-20",
+      "slot": 5,
+      "reason": "incomplete/missing at day audit; not recovered next day",
+      "marked_at": "2026-12-21T03:44:58-06:00"
     }
   ],
   "slot_backoff": {},
   "go_live_date": "2026-12-14",
   "go_live_at": "2026-12-14T03:40:50-06:00",
-  "last_audit_date": "2026-12-19"
+  "last_audit_date": "2026-12-20"
 }
