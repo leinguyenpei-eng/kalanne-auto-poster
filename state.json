@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-20T20:43:26-06:00",
+  "last_run": "2026-12-20T20:43:28-06:00",
   "posted": [
     {
       "id": "k001",
@@ -2825,7 +2825,7 @@
       "book_id": "the-time-you-actually-control",
       "test": false,
       "lost_slot_recovered": true,
-      "resume_at": "2026-12-20T18:39:47-06:00",
+      "resume_at": "2026-12-20T21:43:23-06:00",
       "defer_reason": "anti_bunch_budget",
       "status": "deferred",
       "scheduled_for": "2026-12-20T17:07:00-06:00",
