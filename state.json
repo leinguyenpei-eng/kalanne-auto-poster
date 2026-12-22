@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-21T19:47:20-06:00",
+  "last_run": "2026-12-21T19:47:21-06:00",
   "posted": [
     {
       "id": "k001",
@@ -2974,6 +2974,48 @@
       },
       "thumbnail_url": "https://i.ytimg.com/vi/SqcclmVafwU/hq2.jpg",
       "legacy_recorded": true
+    },
+    {
+      "key": "2026-12-21:slot4:book_reel:RrSa_wXzimA",
+      "date": "2026-12-21",
+      "slot": 4,
+      "kind": "book_reel",
+      "item_id": "RrSa_wXzimA",
+      "lang": null,
+      "text": "BOOKS — Kalanne\n\nThe Three Non-Negotiables\n\nYou Don't Have a Hustle Problem\n\nBook Reel — watch on YouTube\nhttps://youtube.com/shorts/RrSa_wXzimA\n\nRead: https://www.kalannestudio.com/books/the-three-non-negotiables?utm_source=dt&utm_medium=auto&utm_content=RrSa_wXzimA\nYouTube: https://www.youtube.com/@leinguyenpei",
+      "text_hash": "9486341227232b5ff1a670d10019d1af4a9fd6be63bd60013823c75424b60afa",
+      "fallback_for": null,
+      "book_id": "the-three-non-negotiables",
+      "test": false,
+      "lost_slot_recovered": true,
+      "resume_at": "2026-12-21T20:47:09-06:00",
+      "defer_reason": "anti_bunch_budget",
+      "status": "deferred",
+      "scheduled_for": "2026-12-21T14:37:00-06:00",
+      "delay_minutes": 310,
+      "created_at": "2026-12-21T19:47:21-06:00",
+      "updated_at": "2026-12-21T19:47:21-06:00",
+      "destinations": {
+        "telegram": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        },
+        "discord": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        }
+      },
+      "thumbnail_url": "https://i.ytimg.com/vi/RrSa_wXzimA/hq2.jpg"
     }
   ],
   "dead_videos": [],
