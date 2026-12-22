@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-22T09:45:12-06:00",
+  "last_run": "2026-12-22T09:45:13-06:00",
   "posted": [
     {
       "id": "k001",
@@ -3037,6 +3037,47 @@
       "delay_minutes": 160,
       "created_at": "2026-12-21T19:47:24-06:00",
       "updated_at": "2026-12-21T19:47:24-06:00",
+      "destinations": {
+        "telegram": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        },
+        "discord": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        }
+      }
+    },
+    {
+      "key": "2026-12-22:slot1:music:NENlia-Jh6s",
+      "date": "2026-12-22",
+      "slot": 1,
+      "kind": "music",
+      "item_id": "NENlia-Jh6s",
+      "lang": "vi",
+      "text": "MUSIC — Alexia Le\n\nIm Lặng Là Lời Chia Tay\n“Đàn ông đôi khi không nói lời chia tay”\n\nMột câu hát để ở lại lâu.\nhttps://youtube.com/shorts/NENlia-Jh6s\n\nSách: Thư viện Kalanne — https://www.kalannestudio.com/books?utm_source=dt&utm_medium=auto&utm_content=NENlia-Jh6s\nYouTube: https://www.youtube.com/@leinguyenpei",
+      "text_hash": "1f4e5f440002c8afadb097361dcc632e54b9c8b7ebee2de97397075a16a29a11",
+      "fallback_for": null,
+      "book_id": null,
+      "test": false,
+      "lost_slot_recovered": true,
+      "resume_at": null,
+      "defer_reason": null,
+      "status": "partial",
+      "scheduled_for": "2026-12-22T06:37:00-06:00",
+      "delay_minutes": 188,
+      "created_at": "2026-12-22T09:45:13-06:00",
+      "updated_at": "2026-12-22T09:45:13-06:00",
       "destinations": {
         "telegram": {
           "status": "pending",
