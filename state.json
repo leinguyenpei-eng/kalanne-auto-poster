@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-23T14:33:17-06:00",
+  "last_run": "2026-12-23T14:33:20-06:00",
   "posted": [
     {
       "id": "k001",
@@ -3384,6 +3384,47 @@
       "thumbnail_url": "https://i.ytimg.com/vi/2_58jJMQZlU/hq2.jpg",
       "attachment": "/home/runner/work/kalanne-auto-poster/kalanne-auto-poster/assets/thumbnails/2_58jJMQZlU.jpg",
       "legacy_recorded": true
+    },
+    {
+      "key": "2026-12-23:slot2:book:k251",
+      "date": "2026-12-23",
+      "slot": 2,
+      "kind": "book",
+      "item_id": "k251",
+      "lang": null,
+      "text": "BOOKS — Kalanne\n\nBurned Out and Still Standing\n\nWhile there is water, keep bailing. Not a diagnosis. Vietnamese proverb: “Còn nước còn tát”.\n\nRead: https://www.kalannestudio.com/books/burned-out-and-still-standing?utm_source=dt&utm_medium=auto&utm_content=k251\nYouTube: https://www.youtube.com/@leinguyenpei",
+      "text_hash": "34e98194cc6b4d7b62e2b57b1ed366ec122b00a4426035f76653415ff4239158",
+      "fallback_for": null,
+      "book_id": "burned-out-and-still-standing",
+      "test": false,
+      "lost_slot_recovered": true,
+      "resume_at": null,
+      "defer_reason": null,
+      "status": "partial",
+      "scheduled_for": "2026-12-23T09:37:00-06:00",
+      "delay_minutes": 296,
+      "created_at": "2026-12-23T14:33:20-06:00",
+      "updated_at": "2026-12-23T14:33:20-06:00",
+      "destinations": {
+        "telegram": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        },
+        "discord": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        }
+      }
     }
   ],
   "dead_videos": [],
