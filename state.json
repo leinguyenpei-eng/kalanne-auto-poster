@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-24T14:11:59-06:00",
+  "last_run": "2026-12-24T14:12:02-06:00",
   "posted": [
     {
       "id": "k001",
@@ -3528,6 +3528,47 @@
       "delay_minutes": 96,
       "created_at": "2026-12-23T18:43:05-06:00",
       "updated_at": "2026-12-23T18:43:05-06:00",
+      "destinations": {
+        "telegram": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        },
+        "discord": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        }
+      }
+    },
+    {
+      "key": "2026-12-24:slot2:book:k261",
+      "date": "2026-12-24",
+      "slot": 2,
+      "kind": "book",
+      "item_id": "k261",
+      "lang": null,
+      "text": "BOOKS — Kalanne\n\nThe Mindset You Inherited\n\nParents give birth to the child. Heaven gives the character. Vietnamese proverb: “Cha mẹ sinh con, trời sinh tính”.\n\nRead: https://www.kalannestudio.com/books/the-mindset-you-inherited?utm_source=dt&utm_medium=auto&utm_content=k261\nYouTube: https://www.youtube.com/@leinguyenpei",
+      "text_hash": "79cef8e0917b2f046664376b302476c0c7d176efa695d074f886df91a119cd24",
+      "fallback_for": null,
+      "book_id": "the-mindset-you-inherited",
+      "test": false,
+      "lost_slot_recovered": true,
+      "resume_at": null,
+      "defer_reason": null,
+      "status": "partial",
+      "scheduled_for": "2026-12-24T09:37:00-06:00",
+      "delay_minutes": 275,
+      "created_at": "2026-12-24T14:12:02-06:00",
+      "updated_at": "2026-12-24T14:12:02-06:00",
       "destinations": {
         "telegram": {
           "status": "pending",
