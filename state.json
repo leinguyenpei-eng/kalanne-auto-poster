@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-24T14:11:58-06:00",
+  "last_run": "2026-12-24T14:11:59-06:00",
   "posted": [
     {
       "id": "k001",
@@ -4363,6 +4363,11 @@
       "at": "2026-12-24T08:26:45-06:00",
       "kind": "deadline_missed",
       "detail": "2026-12-23:slot5:book:k088 not complete by 23:00 Chicago deadline; abandoned, not recovered next day"
+    },
+    {
+      "at": "2026-12-24T14:11:59-06:00",
+      "kind": "lost_slot",
+      "detail": "2026-12-24:slot1 lost: Vietnamese slot incomplete past 11:00 CST cutoff; not recovered"
     }
   ],
   "lost_slots": [
@@ -4470,6 +4475,13 @@
       "slot": 5,
       "reason": "incomplete/missing at day audit; not recovered next day",
       "marked_at": "2026-12-24T00:47:40-06:00"
+    },
+    {
+      "key": "2026-12-24:slot1",
+      "date": "2026-12-24",
+      "slot": 1,
+      "reason": "Vietnamese slot incomplete past 11:00 CST cutoff",
+      "marked_at": "2026-12-24T14:11:59-06:00"
     }
   ],
   "slot_backoff": {
