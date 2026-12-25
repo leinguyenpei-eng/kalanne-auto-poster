@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-25T13:54:47-06:00",
+  "last_run": "2026-12-25T13:54:50-06:00",
   "posted": [
     {
       "id": "k001",
@@ -3773,6 +3773,47 @@
       "thumbnail_url": "https://i.ytimg.com/vi/Jg2qRmu2Jnk/hq2.jpg",
       "attachment": "/home/runner/work/kalanne-auto-poster/kalanne-auto-poster/assets/thumbnails/Jg2qRmu2Jnk.jpg",
       "legacy_recorded": true
+    },
+    {
+      "key": "2026-12-25:slot2:book:k111",
+      "date": "2026-12-25",
+      "slot": 2,
+      "kind": "book",
+      "item_id": "k111",
+      "lang": null,
+      "text": "BOOKS — Kalanne\n\nThe Last Thirty-Four Seconds\n\nMastery feels safe until it isn't. The Hindenburg had thirty-four seconds left — and no one saw it.\n\nRead: https://www.kalannestudio.com/books/the-last-thirty-four-seconds?utm_source=dt&utm_medium=auto&utm_content=k111\nYouTube: https://www.youtube.com/@leinguyenpei",
+      "text_hash": "b5f8893b428eb9499f5c77339385f154c4f794da8e8c58f1158816764cfa2810",
+      "fallback_for": null,
+      "book_id": "the-last-thirty-four-seconds",
+      "test": false,
+      "lost_slot_recovered": true,
+      "resume_at": null,
+      "defer_reason": null,
+      "status": "partial",
+      "scheduled_for": "2026-12-25T09:37:00-06:00",
+      "delay_minutes": 258,
+      "created_at": "2026-12-25T13:54:50-06:00",
+      "updated_at": "2026-12-25T13:54:50-06:00",
+      "destinations": {
+        "telegram": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        },
+        "discord": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        }
+      }
     }
   ],
   "dead_videos": [],
