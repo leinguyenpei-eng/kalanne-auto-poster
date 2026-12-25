@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-25T08:13:37-06:00",
+  "last_run": "2026-12-25T08:13:39-06:00",
   "posted": [
     {
       "id": "k001",
@@ -3686,7 +3686,7 @@
       "lost_slot_recovered": true,
       "resume_at": "2026-12-24T19:19:51-06:00",
       "defer_reason": "anti_bunch_budget",
-      "status": "deferred",
+      "status": "abandoned",
       "scheduled_for": "2026-12-24T17:07:00-06:00",
       "delay_minutes": 73,
       "created_at": "2026-12-24T18:19:58-06:00",
@@ -4561,6 +4561,11 @@
       "at": "2026-12-25T00:25:25-06:00",
       "kind": "heartbeat",
       "detail": "heartbeat 2026-12-24: 2/5 distinct eligible slots complete by 23:00 Chicago"
+    },
+    {
+      "at": "2026-12-25T08:13:39-06:00",
+      "kind": "deadline_missed",
+      "detail": "2026-12-24:slot5:book:k050 not complete by 23:00 Chicago deadline; abandoned, not recovered next day"
     }
   ],
   "lost_slots": [
