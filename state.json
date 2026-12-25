@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-25T08:13:51-06:00",
+  "last_run": "2026-12-25T08:13:52-06:00",
   "posted": [
     {
       "id": "k001",
@@ -3691,6 +3691,47 @@
       "delay_minutes": 73,
       "created_at": "2026-12-24T18:19:58-06:00",
       "updated_at": "2026-12-24T18:19:58-06:00",
+      "destinations": {
+        "telegram": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        },
+        "discord": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        }
+      }
+    },
+    {
+      "key": "2026-12-25:slot1:music:Jg2qRmu2Jnk",
+      "date": "2026-12-25",
+      "slot": 1,
+      "kind": "music",
+      "item_id": "Jg2qRmu2Jnk",
+      "lang": "vi",
+      "text": "MUSIC — Alexia Le\n\nYêu Em Trước Đã\n“Rồi hãy yêu ai”\n\nNghe khi lòng muốn chậm lại.\nhttps://youtube.com/shorts/Jg2qRmu2Jnk\n\nSách: Thư viện Kalanne — https://www.kalannestudio.com/books?utm_source=dt&utm_medium=auto&utm_content=Jg2qRmu2Jnk\nYouTube: https://www.youtube.com/@leinguyenpei",
+      "text_hash": "61d0dd9e1f7ba615cafdf4cc7e7edf87bb4728a62c4a3a39d2115e878040fa24",
+      "fallback_for": null,
+      "book_id": null,
+      "test": false,
+      "lost_slot_recovered": true,
+      "resume_at": null,
+      "defer_reason": null,
+      "status": "partial",
+      "scheduled_for": "2026-12-25T06:37:00-06:00",
+      "delay_minutes": 97,
+      "created_at": "2026-12-25T08:13:52-06:00",
+      "updated_at": "2026-12-25T08:13:52-06:00",
       "destinations": {
         "telegram": {
           "status": "pending",
