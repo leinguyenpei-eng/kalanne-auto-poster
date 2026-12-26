@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-26T17:57:12-06:00",
+  "last_run": "2026-12-26T17:57:14-06:00",
   "posted": [
     {
       "id": "k001",
@@ -4078,6 +4078,47 @@
         }
       },
       "legacy_recorded": true
+    },
+    {
+      "key": "2026-12-26:slot4:book:k084",
+      "date": "2026-12-26",
+      "slot": 4,
+      "kind": "book",
+      "item_id": "k084",
+      "lang": null,
+      "text": "BOOKS — Kalanne\n\nBurned Out and Still Standing\n\nThe whole leaf wraps the torn leaf. Rest alone does not fix burnout. Recovery has an order — body first, then the thoughts, then the self. A companion, not medical advice. Vietnamese proverb: “Lá lành đùm lá rách”.\n\nRead: https://www.kalannestudio.com/books/burned-out-and-still-standing?utm_source=dt&utm_medium=auto&utm_content=k084\nYouTube: https://www.youtube.com/@leinguyenpei",
+      "text_hash": "4a72de5778e8666a8a8e7d05eb1e6abbb9a686b982a8eb1b4c848b85fc1afb98",
+      "fallback_for": null,
+      "book_id": "burned-out-and-still-standing",
+      "test": false,
+      "lost_slot_recovered": true,
+      "resume_at": null,
+      "defer_reason": null,
+      "status": "partial",
+      "scheduled_for": "2026-12-26T14:37:00-06:00",
+      "delay_minutes": 200,
+      "created_at": "2026-12-26T17:57:14-06:00",
+      "updated_at": "2026-12-26T17:57:14-06:00",
+      "destinations": {
+        "telegram": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        },
+        "discord": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        }
+      }
     }
   ],
   "dead_videos": [],
