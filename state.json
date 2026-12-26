@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-26T10:36:43-06:00",
+  "last_run": "2026-12-26T10:36:44-06:00",
   "posted": [
     {
       "id": "k001",
@@ -3956,6 +3956,47 @@
         }
       },
       "legacy_recorded": true
+    },
+    {
+      "key": "2026-12-26:slot1:music:1r6P4j1y0uA",
+      "date": "2026-12-26",
+      "slot": 1,
+      "kind": "music",
+      "item_id": "1r6P4j1y0uA",
+      "lang": "vi",
+      "text": "MUSIC — Alexia Le\n\nTrạm Dừng Trưởng Thành\n“Anh có thể là trạm dừng chân, nhưng em là người lữ khách”\n\nBấm nghe, để câu hát ở lại.\nhttps://youtube.com/shorts/1r6P4j1y0uA\n\nSách: Thư viện Kalanne — https://www.kalannestudio.com/books?utm_source=dt&utm_medium=auto&utm_content=1r6P4j1y0uA\nYouTube: https://www.youtube.com/@leinguyenpei",
+      "text_hash": "a66a5aa30463092dd6997bf51f2463ec9977f0f607b77b2ea6f6b2923ad2f62f",
+      "fallback_for": null,
+      "book_id": null,
+      "test": false,
+      "lost_slot_recovered": true,
+      "resume_at": null,
+      "defer_reason": null,
+      "status": "partial",
+      "scheduled_for": "2026-12-26T06:37:00-06:00",
+      "delay_minutes": 240,
+      "created_at": "2026-12-26T10:36:44-06:00",
+      "updated_at": "2026-12-26T10:36:44-06:00",
+      "destinations": {
+        "telegram": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        },
+        "discord": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        }
+      }
     }
   ],
   "dead_videos": [],
