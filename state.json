@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-27T11:57:56-06:00",
+  "last_run": "2026-12-27T11:57:58-06:00",
   "posted": [
     {
       "id": "k001",
@@ -4160,6 +4160,47 @@
       "delay_minutes": 50,
       "created_at": "2026-12-26T17:57:28-06:00",
       "updated_at": "2026-12-26T17:57:28-06:00",
+      "destinations": {
+        "telegram": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        },
+        "discord": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        }
+      }
+    },
+    {
+      "key": "2026-12-27:slot2:book:k216",
+      "date": "2026-12-27",
+      "slot": 2,
+      "kind": "book",
+      "item_id": "k216",
+      "lang": null,
+      "text": "BOOKS — Kalanne\n\nHired by Friday\n\nWork diligently and you will have. Study diligently and you will know. Vietnamese proverb: “Siêng làm thì có, siêng học thì hay”.\n\nRead: https://www.kalannestudio.com/books/hired-by-friday?utm_source=dt&utm_medium=auto&utm_content=k216\nYouTube: https://www.youtube.com/@leinguyenpei",
+      "text_hash": "c8e5074d282e7daff93970d28e72869540604d14d11506d7511768f445546aa2",
+      "fallback_for": null,
+      "book_id": "hired-by-friday",
+      "test": false,
+      "lost_slot_recovered": true,
+      "resume_at": null,
+      "defer_reason": null,
+      "status": "partial",
+      "scheduled_for": "2026-12-27T09:37:00-06:00",
+      "delay_minutes": 141,
+      "created_at": "2026-12-27T11:57:58-06:00",
+      "updated_at": "2026-12-27T11:57:58-06:00",
       "destinations": {
         "telegram": {
           "status": "pending",
