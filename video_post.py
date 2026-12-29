@@ -772,8 +772,11 @@ def check_alive(video_id: str, fetcher=real_oembed_fetch,
 def check_alive_detailed(video_id: str, fetcher=real_oembed_fetch,
                          expected_title: str | None = None,
                          budget=None):
-    """(verdict, oembed_payload|None) — payload carries the
-    thumbnail_url used for the Discord/Telegram visual."""
+    """(verdict, oembed_payload|None, reason) — payload carries
+    the thumbnail_url used for the Discord/Telegram visual.
+    Reason is ALWAYS recorded (slot-3 fix, Dec 2026): oembed_<status>,
+    oembed_<exception>, title_mismatch:"<actual>", author_mismatch,
+    author_missing, budget_exhausted, ok."""
     """'alive' | 'dead' | 'unverifiable'. Alive requires the
     author_url to parse strictly to @leinguyenpei / the channel
     ID AND the oEmbed title to match the bank title (normalized,
@@ -781,30 +784,69 @@ def check_alive_detailed(video_id: str, fetcher=real_oembed_fetch,
     unverifiable and never posts."""
     timeout = budget.timeout_for(15) if budget else 15
     if timeout <= 0:
-        return "unverifiable", None
+        return "unverifiable", None, "budget_exhausted"
     try:
         status, payload = call_with_timeout(
             fetcher, (video_id,), timeout)
-    except Exception:
-        return "unverifiable", None
+    except Exception as exc:
+        return ("unverifiable", None,
+                f"oembed_{type(exc).__name__.lower()}")
     if status in (404, 401):
-        return "dead", None
+        return "dead", None, f"oembed_{status}"
     if status != 200 or not payload:
-        return "unverifiable", None
+        return "unverifiable", None, f"oembed_{status}"
     author_url = payload.get("author_url", "") or ""
     if _author_url_ok(author_url):
         if not _title_matches(expected_title, payload.get("title")):
-            return "unverifiable", None
-        return "alive", payload
+            actual = str(payload.get("title") or "")[:60]
+            return ("unverifiable", None,
+                    f'title_mismatch:"{actual}"')
+        return "alive", payload, "ok"
     if author_url:
-        return "dead", None
-    return "unverifiable", None
+        return "dead", None, "author_mismatch"
+    return "unverifiable", None, "author_missing"
+
+
+COOLDOWN_STRIKES = 3
+COOLDOWN_DAYS = 7
+
+
+def _cooled_down(state: dict, video_id: str, today: date) -> bool:
+    entry = (state.get("candidate_cooldown") or {}).get(video_id)
+    if not isinstance(entry, dict) or not entry.get("until"):
+        return False
+    try:
+        return date.fromisoformat(str(entry["until"])) >= today
+    except ValueError:
+        return False
+
+
+def _record_strike(state: dict, video_id: str, reason: str,
+                   today: date) -> None:
+    """One strike per candidate per day (30-min retries must not
+    inflate). At COOLDOWN_STRIKES the candidate leaves the head
+    of rotation for COOLDOWN_DAYS — cooled down, never dead."""
+    cooldown = state.setdefault("candidate_cooldown", {})
+    entry = cooldown.setdefault(
+        video_id, {"strikes": 0, "until": None})
+    if entry.get("last_strike_date") == today.isoformat():
+        entry["last_reason"] = reason
+        return
+    entry["strikes"] = int(entry.get("strikes") or 0) + 1
+    entry["last_strike_date"] = today.isoformat()
+    entry["last_reason"] = reason
+    if entry["strikes"] >= COOLDOWN_STRIKES:
+        entry["until"] = (today + timedelta(
+            days=COOLDOWN_DAYS)).isoformat()
+        print(f"video {video_id} cooled down until "
+              f"{entry['until']} after {entry['strikes']} "
+              f"unverifiable days ({reason})")
 
 
 def pick_verified(candidates: list[dict], state: dict, now: datetime,
                   fetcher=real_oembed_fetch, book_checker=None,
                   kind: str = "music") -> dict | None:
-    entry, _unknown = pick_verified_detailed(
+    entry, _unknown, _reasons = pick_verified_detailed(
         candidates, state, now, fetcher, book_checker, kind)
     return entry
 
@@ -814,9 +856,13 @@ def pick_verified_detailed(candidates: list[dict], state: dict,
                            fetcher=real_oembed_fetch,
                            book_checker=None,
                            kind: str = "music", budget=None):
-    """(entry|None, unknown_count). UNKNOWN (403/429/5xx/
-    timeout/title mismatch) is never DEAD: caller keeps the
-    slot with backoff + alert instead of falling back silently."""
+    """(entry|None, unknown_count, reasons). UNKNOWN (403/429/
+    5xx/timeout/title mismatch) is never DEAD. Round 1 keeps
+    the slot with backoff + alert; after 2 UNKNOWN rounds in a
+    day (before any send) the caller poster-falls-back so the
+    slot is saved (slot-3 fix, Dec 2026). Per-candidate reasons
+    are returned for the alert and kept in
+    state['last_candidate_checks']."""
     """First candidate passing BOTH checks: video alive on the
     right channel (oEmbed) and its book page alive + really that
     book (registry title match; /books index for an unmapped
@@ -825,41 +871,80 @@ def pick_verified_detailed(candidates: list[dict], state: dict,
     to a generic one. At most MAX_CANDIDATE_CHECKS candidates.
     None -> caller exits 3/4 (poster fallback / failure)."""
     unknown = 0
-    for entry in candidates[:MAX_CANDIDATE_CHECKS]:
-        verdict, payload = check_alive_detailed(
+    reasons: list[str] = []
+    checks: list[dict] = []
+    today = now.date()
+    checked = 0
+    for entry in candidates:
+        if checked >= MAX_CANDIDATE_CHECKS:
+            break
+        if _cooled_down(state, entry["id"], today):
+            continue  # cooled down: skip, not a check
+        checked += 1
+        verdict, payload, reason = check_alive_detailed(
             entry["id"], fetcher, entry.get("title"),
             budget=budget)
         if verdict == "dead":
+            checks.append({"id": entry["id"],
+                           "title": entry.get("title"),
+                           "verdict": verdict, "reason": reason})
             if entry["id"] not in dead_ids(state):
                 state.setdefault("dead_videos", []).append({
                     "id": entry["id"], "title": entry.get("title"),
                     "at": now.isoformat(timespec="seconds"),
-                    "reason": "oembed_dead_or_wrong_author",
+                    "reason": reason,
                 })
-            print(f"video {entry['id']} is dead/wrong author; "
-                  f"recorded, trying next candidate")
+            print(f"video {entry['id']} is dead/wrong author "
+                  f"({reason}); recorded, trying next candidate")
             continue
         if verdict != "alive":
             unknown += 1
+            reasons.append(f"{entry.get('title') or entry['id']}"
+                           f"={reason}")
+            checks.append({"id": entry["id"],
+                           "title": entry.get("title"),
+                           "verdict": verdict, "reason": reason})
+            _record_strike(state, entry["id"], reason, today)
             print(f"video {entry['id']} could not be verified "
-                  f"(timeout/429/5xx/name-only author); "
-                  f"trying next candidate")
+                  f"({reason}); trying next candidate")
             continue
         if book_checker is not None:
             book_id = entry.get("book_id")
             page = check_book_page(book_id, book_checker)
             if page != "alive":
+                reason = (f"book_page_{page}:"
+                          f"{book_id or 'library'}")
                 if page == "unverifiable":
                     unknown += 1
+                    reasons.append(
+                        f"{entry.get('title') or entry['id']}"
+                        f"={reason}")
+                checks.append({"id": entry["id"],
+                               "title": entry.get("title"),
+                               "verdict": page, "reason": reason})
+                _record_strike(state, entry["id"], reason, today)
                 print(f"book page for {entry['id']} "
-                      f"({book_id or 'library /books'}) is {page}; "
-                      f"skipping candidate, not degrading the link")
+                      f"({book_id or 'library /books'}) is {page} "
+                      f"({reason}); skipping candidate, not "
+                      f"degrading the link")
                 continue
+        # Verified alive: clear any strike history.
+        (state.get("candidate_cooldown") or {}).pop(
+            entry["id"], None)
+        checks.append({"id": entry["id"],
+                       "title": entry.get("title"),
+                       "verdict": "alive", "reason": "ok"})
+        state["last_candidate_checks"] = {
+            "at": now.isoformat(timespec="seconds"),
+            "kind": kind, "checks": checks}
         entry = dict(entry)
         entry["thumbnail_url"] = (payload or {}).get(
             "thumbnail_url")
-        return entry, unknown
-    return None, unknown
+        return entry, unknown, reasons
+    state["last_candidate_checks"] = {
+        "at": now.isoformat(timespec="seconds"),
+        "kind": kind, "checks": checks}
+    return None, unknown, reasons
 
 
 # -------------------------------------------------------------------- RSS
@@ -1185,7 +1270,7 @@ def main(argv: list[str] | None = None, senders: dict | None = None,
             book_checker = _default_book_checker
             if isinstance(book_checker, BookPageChecker):
                 book_checker.budget = budget
-    entry, unknown = pick_verified_detailed(
+    entry, unknown, unknown_reasons = pick_verified_detailed(
         candidates(), state, now, oembed_fetcher,
         book_checker=book_checker, kind=args.kind, budget=budget)
     now = refresh_now(now, now_provider)
@@ -1195,16 +1280,34 @@ def main(argv: list[str] | None = None, senders: dict | None = None,
         persist()
         return 1
     if entry is None and unknown and not args.test_post:
-        # UNKNOWN: keep the slot, backoff 30 min, alert. The
-        # 7,22,37,52 cron retries; poster fallback would silently
-        # lose the music/Reel slot to a transient 403/429.
+        # UNKNOWN before any send. Round 1: keep the slot,
+        # backoff 30 min, alert with per-candidate reasons.
+        # Round 2 same day: poster fallback saves the slot
+        # instead of losing it (Dec 23-26 slot-3 losses);
+        # music/Reel retries fresh tomorrow. Fallback only
+        # ever happens BEFORE a send attempt — an ambiguous
+        # send is possibly_sent and never falls back.
+        rounds_key = f"{today.isoformat()}:slot{args.slot}"
+        rounds = int((state.get("unknown_rounds") or {}).get(
+            rounds_key) or 0) + 1
+        state.setdefault("unknown_rounds", {})[rounds_key] = rounds
+        reasons_text = "; ".join(unknown_reasons)[:180]
+        if rounds >= 2:
+            record_alert(
+                state, now, "unknown_fallback",
+                f"slot {args.slot} {args.kind}/{args.lang}: "
+                f"UNKNOWN round {rounds}/2 before any send "
+                f"[{reasons_text}]; poster fallback saves slot")
+            persist()
+            return (NO_VIDEO_WITH_FAILURES if failures
+                    else NO_VIDEO)
         resume = now + timedelta(minutes=30)
-        state.setdefault("slot_backoff", {})[
-            f"{today.isoformat()}:slot{args.slot}"] = \
+        state.setdefault("slot_backoff", {})[rounds_key] = \
             resume.isoformat(timespec="seconds")
         record_alert(state, now, "unknown_check",
                      f"slot {args.slot} {args.kind}/{args.lang}: "
-                     f"{unknown} UNKNOWN verdict(s); retry after "
+                     f"UNKNOWN round {rounds}/2 "
+                     f"[{reasons_text}]; retry after "
                      f"{resume.isoformat(timespec='seconds')}")
         persist()
         return UNKNOWN_RETRY
