@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-29T12:55:17-06:00",
+  "last_run": "2026-12-29T12:55:19-06:00",
   "posted": [
     {
       "id": "k001",
@@ -5699,6 +5699,11 @@
       "at": "2026-12-29T12:54:59-06:00",
       "kind": "deadline_missed",
       "detail": "2026-12-28:slot5:book:k100 not complete by 23:00 Chicago deadline; abandoned, not recovered next day"
+    },
+    {
+      "at": "2026-12-29T12:55:17-06:00",
+      "kind": "unknown_check",
+      "detail": "slot 3 music/en: UNKNOWN round 1/2 [The Art of Less=title_mismatch:\"The Art of Less — chorus | Alexia Le\"; Tiny Stone=title_mismatch:\"Tiny Stone — chorus | Alexia Le\"; Static on the Line=title_mismatch:\"Static on the]; retry after 2026-12-29T13:25:17-06:00"
     }
   ],
   "lost_slots": [
@@ -5898,7 +5903,8 @@
     "2026-12-25:slot3": "2026-12-25T21:56:35-06:00",
     "2026-12-26:slot3": "2026-12-26T18:27:11-06:00",
     "2026-12-27:slot3": "2026-12-27T20:30:34-06:00",
-    "2026-12-28:slot3": "2026-12-28T21:40:38-06:00"
+    "2026-12-28:slot3": "2026-12-28T21:40:38-06:00",
+    "2026-12-29:slot3": "2026-12-29T13:25:17-06:00"
   },
   "go_live_date": "2026-12-14",
   "go_live_at": "2026-12-14T03:40:50-06:00",
@@ -5935,7 +5941,9 @@
       "last_reason": "title_mismatch:\"Same Person — chorus | Alexia Le\""
     }
   },
-  "unknown_rounds": {},
+  "unknown_rounds": {
+    "2026-12-29:slot3": 1
+  },
   "possibly_sent": [],
   "sent_log": [
     {
