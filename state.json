@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-28T21:10:54-06:00",
+  "last_run": "2026-12-28T21:10:56-06:00",
   "posted": [
     {
       "id": "k001",
@@ -4486,6 +4486,47 @@
       "thumbnail_url": "https://i.ytimg.com/vi/1n1xnP1tlZc/hq2.jpg",
       "attachment": "/home/runner/work/kalanne-auto-poster/kalanne-auto-poster/assets/thumbnails/1n1xnP1tlZc.jpg",
       "legacy_recorded": true
+    },
+    {
+      "key": "2026-12-28:slot5:book:k100",
+      "date": "2026-12-28",
+      "slot": 5,
+      "kind": "book",
+      "item_id": "k100",
+      "lang": null,
+      "text": "BOOKS — Kalanne\n\nThe Mindset You Inherited\n\nSow one seed, reap its fruit. What you were handed can still be replanted. A growth mindset is built from the ground up. Vietnamese proverb: “Gieo nhân nào gặt quả nấy”.\n\nRead: https://www.kalannestudio.com/books/the-mindset-you-inherited?utm_source=dt&utm_medium=auto&utm_content=k100\nYouTube: https://www.youtube.com/@leinguyenpei",
+      "text_hash": "650c003d62221199cfcc556bce71776c43714c6285c6d549873aac409b61a90c",
+      "fallback_for": null,
+      "book_id": "the-mindset-you-inherited",
+      "test": false,
+      "lost_slot_recovered": true,
+      "resume_at": "2026-12-28T22:10:50-06:00",
+      "defer_reason": "anti_bunch_budget",
+      "status": "deferred",
+      "scheduled_for": "2026-12-28T17:07:00-06:00",
+      "delay_minutes": 244,
+      "created_at": "2026-12-28T21:10:56-06:00",
+      "updated_at": "2026-12-28T21:10:56-06:00",
+      "destinations": {
+        "telegram": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        },
+        "discord": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        }
+      }
     }
   ],
   "dead_videos": [],
