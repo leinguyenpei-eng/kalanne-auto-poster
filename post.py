@@ -487,6 +487,9 @@ def empty_state() -> dict:
     return {"posted": [], "videos_posted": [], "deliveries": [],
             "dead_videos": [], "pending_classification": [],
             "alerts": [], "lost_slots": [], "slot_backoff": {},
+            "candidate_cooldown": {}, "unknown_rounds": {},
+            "possibly_sent": [], "sent_log": [],
+            "series_paused": False,
             "last_run": None, "go_live_date": None,
             "go_live_at": None, "last_audit_date": None}
 
@@ -524,8 +527,10 @@ class StateError(ValueError):
 
 _STATE_LIST_FIELDS = ("posted", "videos_posted", "deliveries",
                       "dead_videos", "pending_classification",
-                      "alerts", "lost_slots")
-_STATE_DICT_FIELDS = ("slot_backoff",)
+                      "alerts", "lost_slots", "possibly_sent",
+                      "sent_log")
+_STATE_DICT_FIELDS = ("slot_backoff", "candidate_cooldown",
+                      "unknown_rounds")
 
 
 def validate_state_shape(state) -> list[str]:
@@ -1743,7 +1748,9 @@ def attempt_delivery(state: dict, delivery: dict, senders: dict,
     budget = job_budget(budget)
     for name in DESTINATIONS:
         dest = delivery["destinations"][name]
-        if dest["status"] == "sent":
+        if dest["status"] in ("sent", "possibly_sent"):
+            # possibly_sent: an earlier send may already be
+            # live; never resend that destination.
             continue
         if dest["attempts"] >= MAX_ATTEMPTS:
             print(f"{name}: attempts exhausted ({MAX_ATTEMPTS}); "
@@ -1810,7 +1817,22 @@ def attempt_delivery(state: dict, delivery: dict, senders: dict,
                     "delivery"] = result[2]
         except Exception as exc:  # sender bug/network: record
             ok, err = False, f"{type(exc).__name__}: {exc}"
-        dest["status"] = "sent" if ok else "failed"
+        if ok:
+            dest["status"] = "sent"
+        elif str(err).startswith("POSSIBLY_SENT"):
+            dest["status"] = "possibly_sent"
+            state.setdefault("possibly_sent", []).append(
+                {"key": delivery.get("key"), "destination": name,
+                 "at": now_chicago(now).isoformat(
+                     timespec="seconds"),
+                 "error": sanitize_error(err)})
+            record_alert(
+                state, now, "possibly_sent",
+                f"{delivery.get('key')} {name}: send outcome "
+                f"unknown, may already be live; NOT retried, "
+                f"needs manual channel check")
+        else:
+            dest["status"] = "failed"
         dest["error"] = None if ok else sanitize_error(err)
         now = refresh_now(now, now_provider)
         delivery["updated_at"] = now.isoformat(timespec="seconds")
@@ -1820,11 +1842,26 @@ def attempt_delivery(state: dict, delivery: dict, senders: dict,
     if delivery_complete(delivery):
         delivery["status"] = "complete"
         _record_legacy(state, delivery)
+        if not delivery.get("test") and delivery.get("slot"):
+            tg_ids = (delivery["destinations"].get("telegram", {})
+                      .get("parts", {}).get("message_ids", {}))
+            record_sent_log(
+                state,
+                f"main:{delivery.get('date')}"
+                f":slot{delivery.get('slot')}",
+                next(iter(tg_ids.values()), None), now)
         if on_update:
             on_update()
         return True
     if delivery.get("status") not in ("abandoned", "deferred"):
-        delivery["status"] = "partial"
+        statuses = {delivery["destinations"][n]["status"]
+                    for n in DESTINATIONS}
+        # All destinations resolved but one is ambiguous:
+        # terminal possibly_sent, never retried as partial.
+        delivery["status"] = (
+            "possibly_sent"
+            if statuses <= {"sent", "possibly_sent"}
+            and "possibly_sent" in statuses else "partial")
     return False
 
 
@@ -1939,6 +1976,7 @@ def retry_partials(state: dict, senders: dict, now: datetime,
             if now < resume_at:
                 continue  # dead-hour deferral: waiting, not failed
             delivery["status"] = "partial"
+            delivery["resume_outcome"] = "resumed_attempting"
             print(f"Deferred delivery {delivery['key']} is due "
                   f"({delivery.get('defer_reason')}); sending now.")
         if delivery.get("status") != "partial":
@@ -1953,7 +1991,8 @@ def retry_partials(state: dict, senders: dict, now: datetime,
         if created.tzinfo is None:
             created = created.replace(tzinfo=CHICAGO)
         missing = [n for n in DESTINATIONS
-                   if delivery["destinations"][n]["status"] != "sent"]
+                   if delivery["destinations"][n]["status"]
+                   not in ("sent", "possibly_sent")]
         exhausted = any(delivery["destinations"][n]["attempts"] >= MAX_ATTEMPTS
                         for n in missing)
         if now - created >= RETRY_WINDOW or exhausted:
@@ -2085,8 +2124,20 @@ def retry_partials(state: dict, senders: dict, now: datetime,
                             now_provider=now_provider,
                             budget=budget):
             result["completed"].append(delivery["key"])
+            if delivery.get("resume_outcome"):
+                delivery["resume_outcome"] = "resumed_sent"
+                print(f"Deferred delivery {delivery['key']} "
+                      f"resumed and sent.")
         else:
             result["still_partial"].append(delivery["key"])
+            if delivery.get("resume_outcome"):
+                delivery["resume_outcome"] = (
+                    "resumed_possibly_sent"
+                    if delivery.get("status") == "possibly_sent"
+                    else "resume_failed")
+                print(f"Deferred delivery {delivery['key']} "
+                      f"resume outcome: "
+                      f"{delivery['resume_outcome']}.")
     return result
 
 
@@ -2109,6 +2160,8 @@ def attempt_existing_delivery(state: dict, delivery: dict,
         return "complete"
     if delivery.get("status") == "abandoned":
         return "abandoned"
+    if delivery.get("status") == "possibly_sent":
+        return "possibly_sent"  # ambiguous send: never resend
     try:
         sched_day = date.fromisoformat(delivery["date"])
     except (KeyError, ValueError):
@@ -2486,7 +2539,12 @@ def _http_post(url: str, body: bytes, content_type: str,
                 continue
             return False, sanitize_error(f"HTTP {exc.code} {detail}"), None
         except Exception as exc:
-            return False, sanitize_error(f"{type(exc).__name__}: {exc}"), None
+            # No HTTP response: the request may already have
+            # reached the server (timeout / connection reset
+            # after send). Mark POSSIBLY_SENT so the caller
+            # never retries or falls back into a duplicate.
+            return False, sanitize_error(
+                f"POSSIBLY_SENT {type(exc).__name__}: {exc}"), None
 
 
 _FOOTER_BLOCK_RE = re.compile(
@@ -2970,6 +3028,28 @@ def record_alert(state: dict, now: datetime, kind: str,
     print_annotation("error", f"auto-poster {kind}",
                      alert["detail"])
     return alert
+
+
+def sent_log_ids(state: dict) -> set[str]:
+    """IDs in the SHARED sent-log (main + series posters):
+    'main:<date>:slot<n>' and 'series:<post_id>'. The series
+    poster checks this before sending so a post can never go
+    out twice, even if its own state file is lost."""
+    return {e.get("id") for e in state.get("sent_log", [])
+            if isinstance(e, dict)}
+
+
+def record_sent_log(state: dict, entry_id: str,
+                    message_id, now: datetime) -> bool:
+    """Append to the shared sent-log once. Returns True when
+    newly recorded; a duplicate ID is refused (and is itself
+    a stop-rule signal for the series poster)."""
+    if entry_id in sent_log_ids(state):
+        return False
+    state.setdefault("sent_log", []).append(
+        {"id": entry_id, "message_id": message_id,
+         "at": now_chicago(now).isoformat(timespec="seconds")})
+    return True
 
 
 def complete_slots_on(state: dict, day: date) -> set[int]:
