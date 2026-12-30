@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-30T14:56:04-06:00",
+  "last_run": "2026-12-30T14:56:06-06:00",
   "posted": [
     {
       "id": "k001",
@@ -6233,33 +6233,33 @@
   "last_audit_date": "2026-12-29",
   "candidate_cooldown": {
     "S7obRFSsrwU": {
-      "strikes": 1,
+      "strikes": 2,
       "until": null,
-      "last_strike_date": "2026-12-29",
+      "last_strike_date": "2026-12-30",
       "last_reason": "title_mismatch:\"The Art of Less — chorus | Alexia Le\""
     },
     "abDYWVpu1mU": {
-      "strikes": 1,
+      "strikes": 2,
       "until": null,
-      "last_strike_date": "2026-12-29",
+      "last_strike_date": "2026-12-30",
       "last_reason": "title_mismatch:\"Tiny Stone — chorus | Alexia Le\""
     },
     "UkGZOv47NVg": {
-      "strikes": 1,
+      "strikes": 2,
       "until": null,
-      "last_strike_date": "2026-12-29",
+      "last_strike_date": "2026-12-30",
       "last_reason": "title_mismatch:\"Static on the Line — chorus | Alexia Le\""
     },
     "A8lHCanuhSw": {
-      "strikes": 1,
+      "strikes": 2,
       "until": null,
-      "last_strike_date": "2026-12-29",
+      "last_strike_date": "2026-12-30",
       "last_reason": "title_mismatch:\"The Art of Loving — chorus | Alexia Le\""
     },
     "VRnqrBImyrs": {
-      "strikes": 1,
+      "strikes": 2,
       "until": null,
-      "last_strike_date": "2026-12-29",
+      "last_strike_date": "2026-12-30",
       "last_reason": "title_mismatch:\"Same Person — chorus | Alexia Le\""
     }
   },
@@ -6291,14 +6291,38 @@
   ],
   "series_paused": false,
   "last_candidate_checks": {
-    "at": "2026-12-30T08:45:27-06:00",
+    "at": "2026-12-30T14:56:04-06:00",
     "kind": "music",
     "checks": [
       {
-        "id": "E6DjlLurbrI",
-        "title": "Hoa Sen Giữa Trời Mây",
-        "verdict": "alive",
-        "reason": "ok"
+        "id": "S7obRFSsrwU",
+        "title": "The Art of Less",
+        "verdict": "unverifiable",
+        "reason": "title_mismatch:\"The Art of Less — chorus | Alexia Le\""
+      },
+      {
+        "id": "abDYWVpu1mU",
+        "title": "Tiny Stone",
+        "verdict": "unverifiable",
+        "reason": "title_mismatch:\"Tiny Stone — chorus | Alexia Le\""
+      },
+      {
+        "id": "UkGZOv47NVg",
+        "title": "Static on the Line",
+        "verdict": "unverifiable",
+        "reason": "title_mismatch:\"Static on the Line — chorus | Alexia Le\""
+      },
+      {
+        "id": "A8lHCanuhSw",
+        "title": "The Art of Loving",
+        "verdict": "unverifiable",
+        "reason": "title_mismatch:\"The Art of Loving — chorus | Alexia Le\""
+      },
+      {
+        "id": "VRnqrBImyrs",
+        "title": "Same Person",
+        "verdict": "unverifiable",
+        "reason": "title_mismatch:\"Same Person — chorus | Alexia Le\""
       }
     ]
   }
