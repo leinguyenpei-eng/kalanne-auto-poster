@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-30T08:45:28-06:00",
+  "last_run": "2026-12-30T08:45:30-06:00",
   "posted": [
     {
       "id": "k001",
@@ -4734,6 +4734,47 @@
         }
       },
       "resume_outcome": "resumed_attempting"
+    },
+    {
+      "key": "2026-12-30:slot1:music:E6DjlLurbrI",
+      "date": "2026-12-30",
+      "slot": 1,
+      "kind": "music",
+      "item_id": "E6DjlLurbrI",
+      "lang": "vi",
+      "text": "MUSIC — Alexia Le\n\nHoa Sen Giữa Trời Mây\n“Thanh lọc năng lượng, trả lại bình an”\n\nNghe khi lòng muốn chậm lại.\nhttps://youtube.com/shorts/E6DjlLurbrI\n\nSách: Thư viện Kalanne — https://www.kalannestudio.com/books?utm_source=dt&utm_medium=auto&utm_content=E6DjlLurbrI\nYouTube: https://www.youtube.com/@leinguyenpei",
+      "text_hash": "4174162eb395d8be35daef0e35d3314d6c9b3e38b21c94b0f02358a73e604a54",
+      "fallback_for": null,
+      "book_id": null,
+      "test": false,
+      "lost_slot_recovered": true,
+      "resume_at": null,
+      "defer_reason": null,
+      "status": "partial",
+      "scheduled_for": "2026-12-30T06:37:00-06:00",
+      "delay_minutes": 128,
+      "created_at": "2026-12-30T08:45:30-06:00",
+      "updated_at": "2026-12-30T08:45:30-06:00",
+      "destinations": {
+        "telegram": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        },
+        "discord": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        }
+      }
     }
   ],
   "dead_videos": [],
