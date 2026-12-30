@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-30T14:55:59-06:00",
+  "last_run": "2026-12-30T14:56:00-06:00",
   "posted": [
     {
       "id": "k001",
@@ -739,6 +739,14 @@
     {
       "id": "k113",
       "date": "2026-12-29",
+      "destinations": [
+        "telegram",
+        "discord"
+      ]
+    },
+    {
+      "id": "k069",
+      "date": "2026-12-30",
       "destinations": [
         "telegram",
         "discord"
@@ -4812,7 +4820,7 @@
       "lost_slot_recovered": true,
       "resume_at": null,
       "defer_reason": null,
-      "status": "partial",
+      "status": "complete",
       "scheduled_for": "2026-12-30T09:37:00-06:00",
       "delay_minutes": 319,
       "created_at": "2026-12-30T14:55:50-06:00",
@@ -4847,7 +4855,8 @@
           }
         }
       },
-      "attachment": "/home/runner/work/kalanne-auto-poster/kalanne-auto-poster/posters/generated/k069.jpg"
+      "attachment": "/home/runner/work/kalanne-auto-poster/kalanne-auto-poster/posters/generated/k069.jpg",
+      "legacy_recorded": true
     }
   ],
   "dead_videos": [],
@@ -6273,6 +6282,11 @@
       "id": "main:2026-12-30:slot1",
       "message_id": "134",
       "at": "2026-12-30T08:45:36-06:00"
+    },
+    {
+      "id": "main:2026-12-30:slot2",
+      "message_id": "135",
+      "at": "2026-12-30T14:55:59-06:00"
     }
   ],
   "series_paused": false,
