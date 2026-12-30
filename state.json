@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-30T14:56:14-06:00",
+  "last_run": "2026-12-30T14:56:15-06:00",
   "posted": [
     {
       "id": "k001",
@@ -4857,6 +4857,48 @@
       },
       "attachment": "/home/runner/work/kalanne-auto-poster/kalanne-auto-poster/posters/generated/k069.jpg",
       "legacy_recorded": true
+    },
+    {
+      "key": "2026-12-30:slot4:book_reel:gN-RPHDlysQ",
+      "date": "2026-12-30",
+      "slot": 4,
+      "kind": "book_reel",
+      "item_id": "gN-RPHDlysQ",
+      "lang": null,
+      "text": "BOOKS — Kalanne\n\nWhen Love Becomes Chains\n\nYou Can See the Pattern. So Why Can't You Leave It?\n\nBook Reel — watch on YouTube\nhttps://youtube.com/shorts/gN-RPHDlysQ\n\nRead: https://www.kalannestudio.com/books/when-love-becomes-chains?utm_source=dt&utm_medium=auto&utm_content=gN-RPHDlysQ\nYouTube: https://www.youtube.com/@leinguyenpei",
+      "text_hash": "b9297810ec447a6844acba92cafcf9a601fca41de1665ebc93dcbe5625a188d3",
+      "fallback_for": null,
+      "book_id": "when-love-becomes-chains",
+      "test": false,
+      "lost_slot_recovered": true,
+      "resume_at": "2026-12-30T15:55:56-06:00",
+      "defer_reason": "anti_bunch_budget",
+      "status": "deferred",
+      "scheduled_for": "2026-12-30T14:37:00-06:00",
+      "delay_minutes": 19,
+      "created_at": "2026-12-30T14:56:15-06:00",
+      "updated_at": "2026-12-30T14:56:15-06:00",
+      "destinations": {
+        "telegram": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        },
+        "discord": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        }
+      },
+      "thumbnail_url": "https://i.ytimg.com/vi/gN-RPHDlysQ/hq2.jpg"
     }
   ],
   "dead_videos": [],
