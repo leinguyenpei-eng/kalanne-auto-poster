@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-30T14:55:47-06:00",
+  "last_run": "2026-12-30T14:55:50-06:00",
   "posted": [
     {
       "id": "k001",
@@ -4796,6 +4796,47 @@
       "thumbnail_url": "https://i.ytimg.com/vi/E6DjlLurbrI/hq2.jpg",
       "attachment": "/home/runner/work/kalanne-auto-poster/kalanne-auto-poster/assets/thumbnails/E6DjlLurbrI.jpg",
       "legacy_recorded": true
+    },
+    {
+      "key": "2026-12-30:slot2:book:k069",
+      "date": "2026-12-30",
+      "slot": 2,
+      "kind": "book",
+      "item_id": "k069",
+      "lang": null,
+      "text": "BOOKS — Kalanne\n\nQuietly Rich\n\nAnts carry grain long enough, and the nest fills. No windfall required. The small decisions, repeated until they add up. Vietnamese proverb: “Kiến tha lâu cũng đầy tổ”.\n\nRead: https://www.kalannestudio.com/books/quietly-rich?utm_source=dt&utm_medium=auto&utm_content=k069\nYouTube: https://www.youtube.com/@leinguyenpei",
+      "text_hash": "46c753278013b2505d0cbe6e6be5f4f80fe1f237662cbb043b3cf27618cc5da7",
+      "fallback_for": null,
+      "book_id": "quietly-rich",
+      "test": false,
+      "lost_slot_recovered": true,
+      "resume_at": null,
+      "defer_reason": null,
+      "status": "partial",
+      "scheduled_for": "2026-12-30T09:37:00-06:00",
+      "delay_minutes": 319,
+      "created_at": "2026-12-30T14:55:50-06:00",
+      "updated_at": "2026-12-30T14:55:50-06:00",
+      "destinations": {
+        "telegram": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        },
+        "discord": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        }
+      }
     }
   ],
   "dead_videos": [],
