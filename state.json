@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-30T08:45:27-06:00",
+  "last_run": "2026-12-30T08:45:28-06:00",
   "posted": [
     {
       "id": "k001",
@@ -6158,38 +6158,14 @@
   ],
   "series_paused": false,
   "last_candidate_checks": {
-    "at": "2026-12-29T18:21:14-06:00",
+    "at": "2026-12-30T08:45:27-06:00",
     "kind": "music",
     "checks": [
       {
-        "id": "S7obRFSsrwU",
-        "title": "The Art of Less",
-        "verdict": "unverifiable",
-        "reason": "title_mismatch:\"The Art of Less — chorus | Alexia Le\""
-      },
-      {
-        "id": "abDYWVpu1mU",
-        "title": "Tiny Stone",
-        "verdict": "unverifiable",
-        "reason": "title_mismatch:\"Tiny Stone — chorus | Alexia Le\""
-      },
-      {
-        "id": "UkGZOv47NVg",
-        "title": "Static on the Line",
-        "verdict": "unverifiable",
-        "reason": "title_mismatch:\"Static on the Line — chorus | Alexia Le\""
-      },
-      {
-        "id": "A8lHCanuhSw",
-        "title": "The Art of Loving",
-        "verdict": "unverifiable",
-        "reason": "title_mismatch:\"The Art of Loving — chorus | Alexia Le\""
-      },
-      {
-        "id": "VRnqrBImyrs",
-        "title": "Same Person",
-        "verdict": "unverifiable",
-        "reason": "title_mismatch:\"Same Person — chorus | Alexia Le\""
+        "id": "E6DjlLurbrI",
+        "title": "Hoa Sen Giữa Trời Mây",
+        "verdict": "alive",
+        "reason": "ok"
       }
     ]
   }
