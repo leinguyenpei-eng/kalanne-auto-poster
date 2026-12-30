@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-29T18:21:16-06:00",
+  "last_run": "2026-12-29T18:21:17-06:00",
   "posted": [
     {
       "id": "k001",
@@ -5709,6 +5709,11 @@
       "at": "2026-12-29T12:55:17-06:00",
       "kind": "unknown_check",
       "detail": "slot 3 music/en: UNKNOWN round 1/2 [The Art of Less=title_mismatch:\"The Art of Less — chorus | Alexia Le\"; Tiny Stone=title_mismatch:\"Tiny Stone — chorus | Alexia Le\"; Static on the Line=title_mismatch:\"Static on the]; retry after 2026-12-29T13:25:17-06:00"
+    },
+    {
+      "at": "2026-12-29T18:21:16-06:00",
+      "kind": "unknown_fallback",
+      "detail": "slot 3 music/en: UNKNOWN round 2/2 before any send [The Art of Less=title_mismatch:\"The Art of Less — chorus | Alexia Le\"; Tiny Stone=title_mismatch:\"Tiny Stone — chorus | Alexia Le\"; Static on the Line=title_mismatch:\"Static on the]; poster fallback saves slot"
     }
   ],
   "lost_slots": [
@@ -5947,7 +5952,7 @@
     }
   },
   "unknown_rounds": {
-    "2026-12-29:slot3": 1
+    "2026-12-29:slot3": 2
   },
   "possibly_sent": [],
   "sent_log": [
