@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-31T16:17:23-06:00",
+  "last_run": "2026-12-31T16:17:25-06:00",
   "posted": [
     {
       "id": "k001",
@@ -5126,6 +5126,47 @@
       },
       "resume_outcome": "resumed_sent",
       "legacy_recorded": true
+    },
+    {
+      "key": "2026-12-31:slot4:book:k089",
+      "date": "2026-12-31",
+      "slot": 4,
+      "kind": "book",
+      "item_id": "k089",
+      "lang": null,
+      "text": "BOOKS — Kalanne\n\nThe Resilience Equation\n\nA hundred theories are not worth one practiced hand. Practice explains only part of performance. How you practice, rest, and get feedback matters more. Vietnamese proverb: “Trăm hay không bằng tay quen”.\n\nRead: https://www.kalannestudio.com/books/the-resilience-equation?utm_source=dt&utm_medium=auto&utm_content=k089\nYouTube: https://www.youtube.com/@leinguyenpei",
+      "text_hash": "08595fb023e7596109792abf0dbc66c894407129a5d28f211bd1a9980f05126b",
+      "fallback_for": null,
+      "book_id": "the-resilience-equation",
+      "test": false,
+      "lost_slot_recovered": true,
+      "resume_at": "2026-12-31T17:17:13-06:00",
+      "defer_reason": "anti_bunch_budget",
+      "status": "deferred",
+      "scheduled_for": "2026-12-31T14:37:00-06:00",
+      "delay_minutes": 100,
+      "created_at": "2026-12-31T16:17:25-06:00",
+      "updated_at": "2026-12-31T16:17:25-06:00",
+      "destinations": {
+        "telegram": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        },
+        "discord": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        }
+      }
     }
   ],
   "dead_videos": [],
