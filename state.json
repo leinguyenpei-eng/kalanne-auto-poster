@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-30T19:36:49-06:00",
+  "last_run": "2026-12-30T19:36:51-06:00",
   "posted": [
     {
       "id": "k001",
@@ -4940,6 +4940,47 @@
       "delay_minutes": 450,
       "created_at": "2026-12-30T19:36:49-06:00",
       "updated_at": "2026-12-30T19:36:49-06:00",
+      "destinations": {
+        "telegram": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        },
+        "discord": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        }
+      }
+    },
+    {
+      "key": "2026-12-30:slot5:book:k265",
+      "date": "2026-12-30",
+      "slot": 5,
+      "kind": "book",
+      "item_id": "k265",
+      "lang": null,
+      "text": "BOOKS — Kalanne\n\nThe Time You Actually Control\n\nStanding on this mountain, gazing at the next. Vietnamese proverb: “Đứng núi này trông núi nọ”.\n\nRead: https://www.kalannestudio.com/books/the-time-you-actually-control?utm_source=dt&utm_medium=auto&utm_content=k265\nYouTube: https://www.youtube.com/@leinguyenpei",
+      "text_hash": "52343ae460b76e5e75811c34c7bd8a653f6d5a81f2baca00506408a2e4d5c354",
+      "fallback_for": null,
+      "book_id": "the-time-you-actually-control",
+      "test": false,
+      "lost_slot_recovered": true,
+      "resume_at": "2026-12-30T20:36:36-06:00",
+      "defer_reason": "anti_bunch_budget",
+      "status": "deferred",
+      "scheduled_for": "2026-12-30T17:07:00-06:00",
+      "delay_minutes": 150,
+      "created_at": "2026-12-30T19:36:51-06:00",
+      "updated_at": "2026-12-30T19:36:51-06:00",
       "destinations": {
         "telegram": {
           "status": "pending",
