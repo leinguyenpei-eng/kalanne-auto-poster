@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-31T16:17:16-06:00",
+  "last_run": "2026-12-31T16:17:17-06:00",
   "posted": [
     {
       "id": "k001",
@@ -5124,7 +5124,7 @@
           }
         }
       },
-      "resume_outcome": "resumed_attempting",
+      "resume_outcome": "resumed_sent",
       "legacy_recorded": true
     }
   ],
