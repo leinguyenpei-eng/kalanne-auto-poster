@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-31T10:41:05-06:00",
+  "last_run": "2026-12-31T10:41:06-06:00",
   "posted": [
     {
       "id": "k001",
@@ -5003,6 +5003,47 @@
         }
       },
       "resume_outcome": "resumed_attempting"
+    },
+    {
+      "key": "2026-12-31:slot1:music:6iH08IaFcoE",
+      "date": "2026-12-31",
+      "slot": 1,
+      "kind": "music",
+      "item_id": "6iH08IaFcoE",
+      "lang": "vi",
+      "text": "MUSIC — Alexia Le\n\nCảm thông\n“Một cái ôm siết chặt, một ánh mắt cảm thông đúng lúc”\n\nBấm nghe, để câu hát ở lại.\nhttps://youtube.com/shorts/6iH08IaFcoE\n\nSách: Thư viện Kalanne — https://www.kalannestudio.com/books?utm_source=dt&utm_medium=auto&utm_content=6iH08IaFcoE\nYouTube: https://www.youtube.com/@leinguyenpei",
+      "text_hash": "bc3e43983df6e01c9c73e1d673a8c62ecc38488caa55cf9f0cc34f45c7355bf0",
+      "fallback_for": null,
+      "book_id": null,
+      "test": false,
+      "lost_slot_recovered": true,
+      "resume_at": null,
+      "defer_reason": null,
+      "status": "partial",
+      "scheduled_for": "2026-12-31T06:37:00-06:00",
+      "delay_minutes": 244,
+      "created_at": "2026-12-31T10:41:06-06:00",
+      "updated_at": "2026-12-31T10:41:06-06:00",
+      "destinations": {
+        "telegram": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        },
+        "discord": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        }
+      }
     }
   ],
   "dead_videos": [],
