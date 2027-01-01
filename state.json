@@ -1,5 +1,5 @@
 {
-  "last_run": "2027-01-01T17:49:58-06:00",
+  "last_run": "2027-01-01T17:49:59-06:00",
   "posted": [
     {
       "id": "k001",
@@ -6989,18 +6989,12 @@
   ],
   "series_paused": false,
   "last_candidate_checks": {
-    "at": "2027-01-01T12:18:50-06:00",
-    "kind": "music",
+    "at": "2027-01-01T17:49:58-06:00",
+    "kind": "book_reel",
     "checks": [
       {
-        "id": "Qlf9hzaJ1nI",
-        "title": "Stepping Off the Board",
-        "verdict": "unverifiable",
-        "reason": "title_mismatch:\"Stepping Off the Board — chorus | Alexia Le\""
-      },
-      {
-        "id": "IamMe8RTjkM",
-        "title": "Hold Your Shadow",
+        "id": "LNNdiF_5VGo",
+        "title": "Stop playing it cool | The Woman He Cannot Possess",
         "verdict": "alive",
         "reason": "ok"
       }
