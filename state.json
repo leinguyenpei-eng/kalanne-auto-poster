@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-31T20:47:14-06:00",
+  "last_run": "2027-01-01T04:18:45-06:00",
   "posted": [
     {
       "id": "k001",
@@ -6480,6 +6480,21 @@
       "at": "2026-12-31T16:17:22-06:00",
       "kind": "unknown_check",
       "detail": "slot 3 music/en: UNKNOWN round 1/2 [Tiny Stone=title_mismatch:\"Tiny Stone — chorus | Alexia Le\"; Static on the Line=title_mismatch:\"Static on the Line — chorus | Alexia Le\"; The Art of Loving=title_mismatch:\"The Art ]; retry after 2026-12-31T16:47:22-06:00"
+    },
+    {
+      "at": "2027-01-01T04:18:45-06:00",
+      "kind": "lost_slot",
+      "detail": "2026-12-31:slot3 lost: incomplete/missing at day audit; not recovered next day; not recovered"
+    },
+    {
+      "at": "2027-01-01T04:18:45-06:00",
+      "kind": "lost_slot",
+      "detail": "2026-12-31:slot5 lost: incomplete/missing at day audit; not recovered next day; not recovered"
+    },
+    {
+      "at": "2027-01-01T04:18:45-06:00",
+      "kind": "heartbeat",
+      "detail": "heartbeat 2026-12-31: 3/5 distinct eligible slots complete by 23:00 Chicago"
     }
   ],
   "lost_slots": [
@@ -6699,6 +6714,20 @@
       "slot": 5,
       "reason": "incomplete/missing at day audit; not recovered next day",
       "marked_at": "2026-12-31T02:33:22-06:00"
+    },
+    {
+      "key": "2026-12-31:slot3",
+      "date": "2026-12-31",
+      "slot": 3,
+      "reason": "incomplete/missing at day audit; not recovered next day",
+      "marked_at": "2027-01-01T04:18:45-06:00"
+    },
+    {
+      "key": "2026-12-31:slot5",
+      "date": "2026-12-31",
+      "slot": 5,
+      "reason": "incomplete/missing at day audit; not recovered next day",
+      "marked_at": "2027-01-01T04:18:45-06:00"
     }
   ],
   "slot_backoff": {
@@ -6714,7 +6743,7 @@
   },
   "go_live_date": "2026-12-14",
   "go_live_at": "2026-12-14T03:40:50-06:00",
-  "last_audit_date": "2026-12-30",
+  "last_audit_date": "2026-12-31",
   "candidate_cooldown": {
     "S7obRFSsrwU": {
       "strikes": 2,
