@@ -1,5 +1,5 @@
 {
-  "last_run": "2027-01-01T12:18:30-06:00",
+  "last_run": "2027-01-01T12:18:34-06:00",
   "posted": [
     {
       "id": "k001",
@@ -5272,6 +5272,47 @@
         }
       },
       "resume_outcome": "resumed_attempting"
+    },
+    {
+      "key": "2027-01-01:slot2:book:k266",
+      "date": "2027-01-01",
+      "slot": 2,
+      "kind": "book",
+      "item_id": "k266",
+      "lang": null,
+      "text": "BOOKS — Kalanne\n\nThe Mindset You Inherited\n\nThe young lean on their parents. The old lean on their children. Vietnamese proverb: “Trẻ cậy cha, già cậy con”.\n\nRead: https://www.kalannestudio.com/books/the-mindset-you-inherited?utm_source=dt&utm_medium=auto&utm_content=k266\nYouTube: https://www.youtube.com/@leinguyenpei",
+      "text_hash": "4071c7028dcd9703d29aff0b3bf89ee79a2fd83a9f7547ba1621c73a49a107a6",
+      "fallback_for": null,
+      "book_id": "the-mindset-you-inherited",
+      "test": false,
+      "lost_slot_recovered": true,
+      "resume_at": null,
+      "defer_reason": null,
+      "status": "partial",
+      "scheduled_for": "2027-01-01T09:37:00-06:00",
+      "delay_minutes": 162,
+      "created_at": "2027-01-01T12:18:34-06:00",
+      "updated_at": "2027-01-01T12:18:34-06:00",
+      "destinations": {
+        "telegram": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        },
+        "discord": {
+          "status": "pending",
+          "attempts": 0,
+          "at": null,
+          "error": null,
+          "parts": {
+            "sent": []
+          }
+        }
+      }
     }
   ],
   "dead_videos": [],
