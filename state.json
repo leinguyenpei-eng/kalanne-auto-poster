@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-31T20:47:09-06:00",
+  "last_run": "2026-12-31T20:47:11-06:00",
   "posted": [
     {
       "id": "k001",
@@ -6720,38 +6720,20 @@
   ],
   "series_paused": false,
   "last_candidate_checks": {
-    "at": "2026-12-31T16:17:20-06:00",
+    "at": "2026-12-31T20:47:09-06:00",
     "kind": "music",
     "checks": [
-      {
-        "id": "abDYWVpu1mU",
-        "title": "Tiny Stone",
-        "verdict": "unverifiable",
-        "reason": "title_mismatch:\"Tiny Stone — chorus | Alexia Le\""
-      },
-      {
-        "id": "UkGZOv47NVg",
-        "title": "Static on the Line",
-        "verdict": "unverifiable",
-        "reason": "title_mismatch:\"Static on the Line — chorus | Alexia Le\""
-      },
-      {
-        "id": "A8lHCanuhSw",
-        "title": "The Art of Loving",
-        "verdict": "unverifiable",
-        "reason": "title_mismatch:\"The Art of Loving — chorus | Alexia Le\""
-      },
-      {
-        "id": "VRnqrBImyrs",
-        "title": "Same Person",
-        "verdict": "unverifiable",
-        "reason": "title_mismatch:\"Same Person — chorus | Alexia Le\""
-      },
       {
         "id": "Qlf9hzaJ1nI",
         "title": "Stepping Off the Board",
         "verdict": "unverifiable",
         "reason": "title_mismatch:\"Stepping Off the Board — chorus | Alexia Le\""
+      },
+      {
+        "id": "IamMe8RTjkM",
+        "title": "Hold Your Shadow",
+        "verdict": "alive",
+        "reason": "ok"
       }
     ]
   }
